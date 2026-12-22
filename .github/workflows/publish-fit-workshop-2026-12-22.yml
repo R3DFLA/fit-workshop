@@ -1,4 +1,4 @@
-name: Publish FIT Workshop HTML v2026.12.23
+name: Publish FIT Workshop HTML v2026.12.23.1
 on:
   push:
     branches:
@@ -14,9 +14,9 @@ jobs:
     env:
       GH_REPO: R3DFLA/fit-workshop
       GH_TOKEN: ${{ github.token }}
-      RELEASE_TAG: v2026.12.23
-      RELEASE_TARGET: 9d22a28d068d1f0d46fa526e40905959763e29db
-      HTML_BLOB: 9485ac674faa39b9735f310af3aee37d220be7a4
+      RELEASE_TAG: v2026.12.23.1
+      RELEASE_TARGET: 38ac10bc2fe26068a003929c191ba23ae99af64c
+      HTML_BLOB: 21ed2fcf12705286ab1fe7247c67d5fa250a7206
     steps:
       - name: Verify main-branch HTML and publish the updated release
         shell: bash
@@ -31,12 +31,11 @@ jobs:
           cat > release-notes.md <<'NOTES'
           下载附件 fit-workshop.html，用浏览器打开即可离线使用。
 
-          - 全站改用淡棕和白色，路线地图也换成浅色。
-          - 预览中的距离、配速和用时用深棕色衬线数字展示。
+          - 预览中的距离、配速和用时使用界面的默认字体。
 
           [完整更新日志](https://github.com/R3DFLA/fit-workshop/blob/main/CHANGELOG.md)
           NOTES
           gh release create "$RELEASE_TAG" fit-workshop.html \
-            --target "$RELEASE_TARGET" --title "FIT 工坊 v2026.12.23" \
+            --target "$RELEASE_TARGET" --title "FIT 工坊 v2026.12.23.1" \
             --latest --notes-file release-notes.md
           gh release view "$RELEASE_TAG" --json url,isDraft,assets
