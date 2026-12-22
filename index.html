@@ -645,7 +645,7 @@ function makeTrack(laneOffset=0,startOffset=0,location=LOCATIONS.sifang,finishDi
     return area+(lon-originLon)*(nextLat-originLat)-(nextLon-originLon)*(lat-originLat);
   },0) : 0;
   const outward=winding>0 ? -1 : 1;
-  return distance=>{
+  const pointAt=distance=>{
     const traveled=((distance+start)%cycle+cycle)%cycle;
     const local=traveled>total ? cycle-traveled : traveled;
     let lo=1,hi=lengths.length-1;
@@ -672,6 +672,7 @@ function makeTrack(laneOffset=0,startOffset=0,location=LOCATIONS.sifang,finishDi
     }
     return [Math.max(-90,Math.min(90,lat)),wrapLongitude(lon)];
   };
+  return {pointAt,lapLength:closed ? total : 0};
 }
 const wireCoord=value=>Math.min(2147483646,Math.round(value*CIRCLE));
 function definition(global,local,spec) {
@@ -681,13 +682,30 @@ function definition(global,local,spec) {
 function dataMessage(def,values) {
   return join([Uint8Array.of(def.local),...def.fields.map((field,i)=>fieldBytes(field,[values[i]],true))]);
 }
-function* activitySamples(distance,duration) {
+function lateLapSlowdowns(distance,duration,lapLength,finishStart) {
+  if (!lapLength) return [];
+  const lapCount=distance/lapLength;
+  const lapTime=duration/lapCount;
+  if (lapCount<2.5 || lapTime<25) return [];
+  const completedLaps=Math.floor(lapCount);
+  const laps=lapCount>=8 ? [completedLaps-5,completedLaps-3,completedLaps-1]
+    : lapCount>=4 ? [completedLaps-2,completedLaps-1] : [completedLaps-1];
+  const span=Math.min(19,Math.max(9,lapTime*.105));
+  return laps.flatMap((lap,index)=>{
+    const center=(lap+[.43,.62,.46][index])*lapTime;
+    const start=Math.min(center-span/2,finishStart-span-8);
+    if (start<lap*lapTime+3) return [];
+    return [{start,span,depth:[.22,.25,.21][index]}];
+  });
+}
+function* activitySamples(distance,duration,lapLength=0) {
   const slowdownDuration=Math.min(duration,Math.max(10,Math.min(25,duration*.12)));
   const slowdownStart=duration-slowdownDuration;
   const slowdownDepth=.45;
   const sampleInterval=Math.min(5,Math.max(1,Math.floor(slowdownDuration/4)));
-  // Compensate for the distance lost during the slowdown so the finish stays at the requested distance.
-  const slowdownArea=slowdownDepth*slowdownDuration/3;
+  const dips=lateLapSlowdowns(distance/100,duration,lapLength,slowdownStart);
+  const finishArea=slowdownDepth*slowdownDuration/3;
+  const totalArea=dips.reduce((area,{span,depth})=>area+span*depth/2,finishArea);
   const distanceAt=elapsed=>{
     const phase=2*Math.PI*elapsed/duration;
     const adjustment=-.12*Math.sin(phase)
@@ -695,12 +713,18 @@ function* activitySamples(distance,duration) {
       +.04*(Math.sin(7*phase+.7)-Math.sin(.7))/7;
     const progress=elapsed/duration;
     const slowdownProgress=Math.max(0,(elapsed-slowdownStart)/slowdownDuration);
-    const finishAdjustment=slowdownArea*(progress-slowdownProgress**3)/duration;
-    return Math.round(distance*(progress+adjustment/(2*Math.PI)+finishAdjustment));
+    const lostDistance=dips.reduce((area,{start,span,depth})=>{
+      const p=Math.max(0,Math.min(1,(elapsed-start)/span));
+      return area+span*depth/2*(p-Math.sin(2*Math.PI*p)/(2*Math.PI));
+    },finishArea*slowdownProgress**3);
+    // Return the distance lost in each slowdown gradually across the whole run.
+    const paceAdjustment=(totalArea*progress-lostDistance)/duration;
+    return Math.round(distance*(progress+adjustment/(2*Math.PI)+paceAdjustment));
   };
   let previousTime=0, previousDistance=0;
   while (previousTime<duration) {
-    const interval=previousTime>=slowdownStart ? Math.min(sampleInterval,2) : sampleInterval;
+    const nearDip=dips.some(({start,span})=>previousTime>=start-sampleInterval && previousTime<start+span);
+    const interval=previousTime>=slowdownStart || nearDip ? Math.min(sampleInterval,2) : sampleInterval;
     const elapsed=Math.min(previousTime+interval,duration);
     const traveled=elapsed===duration ? distance : distanceAt(elapsed);
     const speed=Math.round(10*(traveled-previousDistance)/(elapsed-previousTime));
@@ -755,10 +779,10 @@ function makeActivity(config,serial) {
   const session=definition(18,4,[[254,4],[253,6],[0,0],[1,0],[2,6],[3,5],[4,5],[5,0],[6,0],[7,6],[8,6],[9,6],[10,6],[11,4],[14,4],[15,4],[16,2],[17,2],[18,2],[19,2],[25,4],[26,4],[38,5],[39,5]]);
   const activity=definition(34,5,[[253,6],[0,6],[1,4],[2,0],[3,0],[4,0],[5,6]]);
   const parts=[fitDefinition(file),dataMessage(file,[4,255,serial,start]),fitDefinition(event),dataMessage(event,[start,0,0]),fitDefinition(record)];
-  const pointAt=makeTrack(config.laneOffset,config.startOffset,config.location,distance/100,config.finishOffset);
+  const {pointAt,lapLength}=makeTrack(config.laneOffset,config.startOffset,config.location,distance/100,config.finishOffset);
   const coord = meters => pointAt(meters).map(wireCoord);
   const alt=Math.round((config.altitude+500)*5);
-  const samples=[...activitySamples(distance,duration)];
+  const samples=[...activitySamples(distance,duration,lapLength)];
   const heartRates=activityHeartRates(samples,config.hr,distance*10/duration,serial);
   let maxSpeed=0, maxHeartRate=0;
   for (const [i,{elapsed,traveled,speed}] of samples.entries()) {
@@ -1438,7 +1462,7 @@ function openImportRule(row,field,kind,actual) {
     },Boolean(chosen));
 }
 
-function routeForModel(model,pointAt=makeTrack(0,0,selectedLocation())) {
+function routeForModel(model,{pointAt}=makeTrack(0,0,selectedLocation())) {
   const rows=model.groups.get(20) ?? [];
   const points=new Map();
   const coord=(row,latId,lonId,point)=>{
@@ -1517,9 +1541,9 @@ function previewTrack(location) {
     return null;
   }
   const centimeters=Math.round(distance*100000);
-  const pointAt=makeTrack(laneOffset,startOffset,location,centimeters/100,finishOffset);
+  const {pointAt,lapLength}=makeTrack(laneOffset,startOffset,location,centimeters/100,finishOffset);
   const duration=Math.max(1,Math.round(distance*pace));
-  const samples=[...activitySamples(centimeters,duration)];
+  const samples=[...activitySamples(centimeters,duration,lapLength)];
   return {
     points:samples.map(({traveled})=>pointAt(traveled/100)),
     speeds:samples.map(({speed})=>speed),
