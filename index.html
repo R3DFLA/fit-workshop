@@ -1,0 +1,1490 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FIT 工坊 · 青岛科技大学</title>
+<style>
+:root{color-scheme:dark;--bg:#101313;--panel:#191d1d;--input:#131717;--line:#303736;--text:#f0f3eb;--muted:#a1aca5;--accent:#d2f775;--dark:#202b16;--warn:#ffa994;--mono:ui-monospace,Consolas,monospace;font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-size:14px}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.48;cursor:default}a{color:inherit}button,input,select,textarea,a{outline-offset:4px}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent)}[hidden]{display:none!important}
+.wrap{width:min(1196px,calc(100% - 64px));margin:auto}.bar{border-bottom:1px solid var(--line)}.bar .wrap{height:66px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand,.local,.inline,.actions{display:flex;align-items:center;gap:10px}.brand{font-weight:750;font-size:17px;letter-spacing:.02em}.mark{height:30px;width:30px;background:var(--accent);border-radius:7px;display:grid;place-items:center;color:#141c10;font-family:var(--mono);font-style:italic;font-size:18px;font-weight:950}.local{color:var(--muted);font-size:12px}.dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+main{padding-top:34px;padding-bottom:42px}.intro{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:24px}h1{font-size:clamp(30px,4vw,48px);letter-spacing:-.055em;margin:0 0 9px;line-height:1.13}p{margin:0}.intro p{color:var(--muted);line-height:1.7}.tabs{display:flex;border:1px solid var(--line);padding:4px;border-radius:10px;gap:4px;flex-shrink:0;background:var(--input)}.tabs button{border:0;border-radius:6px;background:none;color:var(--muted);padding:9px 14px;font-weight:700;white-space:nowrap}.tabs button[aria-selected=true]{background:#303a27;color:var(--accent)}
+.layout{display:grid;grid-template-columns:minmax(0,1.33fr) minmax(330px,1fr);gap:20px;align-items:start}.stack{display:grid;gap:17px;min-width:0}.panel{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel);min-width:0}.pad{padding:20px}.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:17px}h2{font-size:18px;margin:0;letter-spacing:-.025em;line-height:1.45}.hint{color:var(--muted);font-size:12px;line-height:1.65;margin-top:5px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 14px}.field{min-width:0}.wide{grid-column:1/-1}.label-line{display:flex;align-items:baseline;gap:10px;justify-content:space-between;margin-bottom:7px}.field label,.field-label{font-weight:650;color:#e1e7df;font-size:13px;overflow-wrap:anywhere}.unit{font-family:var(--mono);color:var(--muted);font-size:11px;white-space:nowrap}.control{display:flex;align-items:stretch;gap:5px}.control input{width:100%;min-width:0}.input,input,select,textarea{border:1px solid var(--line);background:var(--input);border-radius:7px;color:var(--text);padding:9px 10px;min-height:39px}.mono,input[type=number],input[type=datetime-local]{font-family:var(--mono)}.range{color:#bccbb2;border:1px solid var(--line);background:#1c2320;border-radius:7px;padding:0 8px;font-size:11px;white-space:nowrap;font-weight:650}.range:hover,.ghost:hover{border-color:#82936f;color:var(--accent)}.range[aria-pressed=true]{background:#344221;border-color:#596b36;color:var(--accent)}.dice{font-family:var(--mono);font-size:14px;margin-right:3px}.note{color:var(--accent);font-family:var(--mono);font-size:11px;line-height:1.5;margin-top:4px;overflow-wrap:anywhere}
+.location-control{padding:15px 19px}.location-control select{flex:1;min-width:0}.map-shell{position:relative;background:#17211e;isolation:isolate;min-height:260px}.map-shell canvas{display:block;width:100%;height:287px}.map-top{position:absolute;top:14px;left:14px;background:#17211edd;border:1px solid #58675a;color:#eaf0df;border-radius:6px;padding:6px 9px;font-size:11px;pointer-events:none}.compass{position:absolute;top:15px;right:15px;font:11px var(--mono);display:grid;gap:3px;text-align:center;color:#d6e6d2}.compass b{font-size:19px;color:var(--accent)}.map-credit{position:absolute;right:8px;bottom:6px;font-size:10px;color:#b9c5bb;background:#14201bd9;padding:2px 4px;border-radius:2px;text-decoration:none}.map-meta{padding:17px 19px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}.place{font-size:17px;font-weight:750}.coords{font:11px var(--mono);color:var(--muted);text-align:right;line-height:1.7}.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding:12px 0}.stats div{display:grid;gap:4px;padding:0 14px;text-align:center;border-right:1px solid var(--line)}.stats div:last-child{border:0}.stats strong{font:700 19px var(--mono);color:var(--accent)}.stats small{font-size:11px;color:var(--muted)}
+.actions{margin-top:16px}.actions button{flex:1;min-height:41px}.primary,.ghost,.secondary{border-radius:8px;font-weight:750;padding:9px 12px;min-height:37px}.primary{background:var(--accent);border:1px solid var(--accent);color:#172011}.primary:hover{background:#e0ffa0}.ghost,.secondary{background:transparent;color:var(--text);border:1px solid var(--line)}.secondary{background:#242c24}.status{font-size:12px;line-height:1.6;color:var(--muted);margin-top:11px;overflow-wrap:anywhere}.status:empty{display:none}.status.error{color:var(--warn)}.status.success{color:var(--accent)}.footer{margin-top:19px;color:var(--muted);font-size:11px;line-height:1.7;display:flex;justify-content:space-between;gap:12px}
+.drop{display:grid;place-items:center;gap:10px;min-height:160px;border:1px dashed #52614f;border-radius:10px;background:var(--input);text-align:center;padding:18px}.drop.active{border-color:var(--accent);background:#273325}.upload-symbol{color:var(--accent);font-size:25px;font-family:var(--mono)}.import-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}.import-tools select{flex:1;min-width:130px}.import-tools button{padding-inline:9px}.page-picker{width:74px}.import-fields .field{border-bottom:1px solid var(--line);padding-bottom:10px}.import-fields .ghost{padding:0 8px;font-size:11px;min-height:39px}.file-label{max-width:100%;overflow-wrap:anywhere;font-size:12px;color:var(--muted);margin-bottom:12px}.file-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.file-tools button{font-size:12px}.spaced{margin-bottom:12px}
+dialog{width:min(460px,calc(100vw - 30px));color:var(--text);background:var(--panel);border:1px solid #485246;border-radius:14px;padding:21px;box-shadow:0 30px 80px #0009}dialog::backdrop{background:#080b09bb}.dialog-value{width:100%;margin-top:6px}.dialog-footer{display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap;margin-top:15px}.dialog-fields{margin-top:15px}.dialog-fields label{font-size:13px}textarea{resize:vertical;min-height:90px}#dialogError{color:var(--warn);font-size:12px;margin-top:8px}
+.time-range{flex:1;color:var(--accent);font-family:var(--mono)}.map-meta>div:first-child{min-width:0;overflow-wrap:anywhere}.coords{flex-shrink:0}
+@media(max-width:950px){.wrap{width:calc(100% - 36px)}.layout{gap:14px;grid-template-columns:minmax(0,1.23fr) minmax(310px,1fr)}.pad{padding:16px}.fields{gap:13px 10px}.dice{display:none}}
+@media(max-width:740px){.layout{grid-template-columns:1fr}.intro{align-items:start;flex-direction:column;gap:16px;margin-bottom:17px}main{padding-top:24px}.map-shell canvas{height:268px}.footer{flex-wrap:wrap}.local{font-size:11px}}
+@media(max-width:390px){.wrap{width:calc(100% - 24px)}.fields{grid-template-columns:1fr}.pad{padding:13px}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><div class="brand"><span class="mark" aria-hidden="true">F</span> FIT 工坊</div><div class="local"><span class="dot" aria-hidden="true"></span> 本地处理 · 可离线使用</div></div></header>
+<main class="wrap">
+  <div class="intro">
+    <div><h1>FIT 活动文件编辑器</h1><p>选择操场或导入自定义路线，也可编辑已有 FIT 活动。</p></div>
+    <div class="tabs" role="tablist" aria-label="编辑模式"><button id="createTab" role="tab" aria-selected="true" aria-controls="createPanel" type="button">新建活动</button><button id="importTab" role="tab" aria-selected="false" aria-controls="importPanel" type="button">导入 FIT</button></div>
+  </div>
+  <div class="layout">
+    <div class="stack">
+      <section class="panel pad" aria-labelledby="scheduleTitle">
+        <div class="panel-head"><div><h2 id="scheduleTitle">跑步日期与时间</h2><p class="hint">批量按北京时间每天生成一份，包含开始和结束日期。</p></div></div>
+        <div class="fields" id="scheduleFields">
+          <div class="field">
+            <div class="label-line"><label for="firstDate">开始日期</label></div>
+            <div class="control"><input type="date" id="firstDate" required></div>
+          </div>
+          <div class="field">
+            <div class="label-line"><label for="lastDate">结束日期</label></div>
+            <div class="control"><input type="date" id="lastDate" required></div>
+          </div>
+        </div>
+        <p class="hint" id="scheduleHint">单个 FIT 使用开始日期的开跑时刻。</p>
+      </section>
+      <section class="panel pad" id="createPanel" role="tabpanel" aria-labelledby="createTab">
+        <div class="panel-head"><div><h2>跑步参数</h2><p class="hint">每份文件默认微调跑道起点和横向位置。点「范围」可调整随机区间。</p></div></div>
+        <div class="fields" id="createFields"></div>
+      </section>
+      <section class="panel pad" id="importPanel" role="tabpanel" aria-labelledby="importTab" hidden>
+        <div class="panel-head"><div><h2>FIT 字段编辑</h2><p class="hint">选择记录类型与序号，修改单条记录或批量应用到同类记录。逐点数据与活动汇总独立编辑。</p></div></div>
+        <input id="fileInput" type="file" accept=".fit,application/octet-stream" hidden>
+        <div class="drop" id="dropArea">
+          <span class="upload-symbol" aria-hidden="true">↑</span>
+          <button class="secondary" type="button" id="chooseFile">选择 FIT 文件</button>
+          <p class="hint">也可把文件拖到这里</p>
+        </div>
+        <div id="importEditor" hidden>
+          <div class="file-label" id="fileLabel"></div>
+          <div class="import-tools">
+            <select id="group" aria-label="记录类型"></select>
+            <button class="ghost" id="prevRow" type="button" aria-label="上一条">‹</button><input type="number" class="page-picker" id="rowNumber" min="1" value="1" aria-label="记录序号"><button class="ghost" id="nextRow" type="button" aria-label="下一条">›</button>
+          </div>
+          <div class="fields import-fields" id="importFields"></div>
+          <div class="file-tools"><button id="replaceFile" class="ghost" type="button">更换文件</button><button id="resetEdits" class="ghost" type="button">清除全部编辑</button></div>
+        </div>
+        <p id="loadStatus" class="status" role="status"></p>
+      </section>
+    </div>
+    <aside class="stack">
+      <section class="panel" aria-label="跑道地图">
+        <div class="location-control">
+          <div class="label-line"><label for="runLocation" class="field-label">跑步地点</label></div>
+          <div class="control"><select id="runLocation"></select><button type="button" id="locationRange" class="range" aria-pressed="false" aria-label="跑步地点随机范围" aria-describedby="locationNote">范围</button></div>
+          <p id="locationNote" class="hint" hidden></p>
+          <div id="customRouteTools" hidden>
+            <input type="file" id="routeFile" accept=".fit,.gpx,.json,.geojson" hidden>
+            <div class="file-tools">
+              <button type="button" class="ghost" id="chooseRoute">导入路线</button>
+              <button type="button" class="ghost" id="shareRoute">导出分享文件</button>
+            </div>
+            <p class="hint" id="customRouteHint">支持 FIT、GPX、GeoJSON 和分享路线 JSON。</p>
+            <p class="status" id="customRouteStatus" role="status"></p>
+          </div>
+        </div>
+        <div class="map-shell"><canvas id="map" aria-label="路线地图"></canvas><div id="mapLabel" class="map-top">路线预览</div><div class="compass" aria-hidden="true"><b>↑</b>N</div><a id="mapCredit" class="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap 贡献者</a></div>
+        <div class="map-meta"><div><div id="mapTitle" class="place">东山操场</div><p id="mapDetail" class="hint">青岛科技大学 · 四方校区</p></div><div class="coords" id="mapCoords">36.15034° N<br>120.38800° E</div></div>
+        <div class="stats" id="stats"><div><strong id="distanceStat">—</strong><small>距离 / km</small></div><div><strong id="paceStat">—</strong><small>配速 / min/km</small></div><div><strong id="timeStat">—</strong><small>预计用时</small></div></div>
+      </section>
+      <section class="panel pad" id="exportPanel">
+        <div class="panel-head"><div><h2>文件导出</h2><p class="hint" id="batchCount" aria-live="polite"></p></div></div>
+        <div class="fields" id="exportFields"></div>
+        <div class="actions"><button class="ghost" id="single" type="button">下载 FIT</button><button class="primary" id="batch" type="button">下载 ZIP ↓</button></div>
+        <div class="file-tools" id="openGenerated"><button class="ghost" id="inspectGenerated" type="button">在字段编辑器打开当前活动</button></div>
+        <p id="exportStatus" class="status" role="status"></p>
+      </section>
+    </aside>
+  </div>
+  <footer class="footer"><span>新建活动使用北京时间，GPS 按所选路线生成。</span><span><a id="satelliteSource" href="https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9" target="_blank" rel="noopener noreferrer" hidden>崂山影像参考</a><span id="satelliteSeparator" hidden> · </span><a id="trackSource" href="https://www.openstreetmap.org/way/1593934252" target="_blank" rel="noopener noreferrer">跑道地图</a><span id="trackSeparator"> · </span><a href="https://developer.garmin.com/fit/protocol/" target="_blank" rel="noopener noreferrer">FIT 协议</a></span></footer>
+</main>
+<dialog id="ruleDialog">
+  <form id="ruleForm">
+    <h2 id="dialogTitle"></h2>
+    <p id="dialogHint" class="hint"></p>
+    <div id="dialogFields" class="dialog-fields"></div>
+    <p id="dialogError" role="alert"></p>
+    <div class="dialog-footer"><button class="ghost" id="cancelRule" type="button">取消</button><button class="ghost" id="clearRule" type="button">移除设置</button><button class="primary" type="submit">保存</button></div>
+  </form>
+</dialog>
+<script>
+const LOCATIONS = {"sifang":{"name":"东山操场","campus":"四方校区","prefix":"东山跑步","center":[36.15034,120.388],"source":"https://www.openstreetmap.org/way/1593934252","buildings":[[[36.1514291,120.3871224],[36.1512003,120.3877318],[36.1510234,120.38763],[36.1512523,120.3870206],[36.1514291,120.3871224]],[[36.1510002,120.38667],[36.1506854,120.3874942],[36.1503799,120.3873152],[36.1506949,120.3864911],[36.1510002,120.38667]],[[36.1515417,120.3852256],[36.1514827,120.3854759],[36.151043,120.3853169],[36.1510205,120.3854124],[36.1510407,120.3854197],[36.1509323,120.3858792],[36.1508947,120.3860386],[36.1509238,120.3860492],[36.1508897,120.3861939],[36.1507796,120.3861541],[36.1507841,120.386135],[36.1507569,120.3861251],[36.1507443,120.3861136],[36.1507353,120.3860954],[36.1507332,120.3860762],[36.150791,120.385831],[36.1509814,120.3850231],[36.1515417,120.3852256]],[[36.1496751,120.3870339],[36.1493367,120.3878903],[36.149178,120.3877941],[36.1495164,120.3869377],[36.1496751,120.3870339]],[[36.1483748,120.3860577],[36.1485253,120.3861475],[36.148872,120.3852558],[36.1487217,120.3851661],[36.1483748,120.3860577]],[[36.1484727,120.3862847],[36.1481963,120.3870243],[36.1480442,120.3869371],[36.1483207,120.3861976],[36.1484727,120.3862847]]],"pitch":[[36.1508968,120.3879065],[36.1506335,120.3885906],[36.1497814,120.3880875],[36.1500447,120.3874036],[36.1508968,120.3879065]],"woods":[],"courts":[[[36.1509113,120.3880174],[36.1508181,120.3882587],[36.1508559,120.3882769],[36.150908,120.3882874],[36.1509493,120.3882833],[36.1509113,120.3880174]],[[36.1507123,120.3885456],[36.1509008,120.388415],[36.1508775,120.3883728],[36.1508434,120.3883308],[36.1508025,120.3882997],[36.1507123,120.3885456]],[[36.1511188,120.3883559],[36.1511259,120.3883606],[36.1511394,120.3883694],[36.1511464,120.388374],[36.1511809,120.3882935],[36.1511534,120.3882754],[36.1511188,120.3883559]],[[36.1509901,120.3888845],[36.1509822,120.3888791],[36.1509691,120.3888703],[36.1509623,120.3888657],[36.150931,120.3889367],[36.1509589,120.3889555],[36.1509901,120.3888845]],[[36.1501782,120.3869642],[36.1501191,120.387112],[36.1503446,120.3872505],[36.1504038,120.3871027],[36.1501782,120.3869642]],[[36.1502479,120.3867907],[36.1501887,120.3869385],[36.1504143,120.387077],[36.1504734,120.3869292],[36.1502479,120.3867907]],[[36.1503115,120.38662],[36.1502523,120.3867678],[36.1504779,120.3869063],[36.1505371,120.3867585],[36.1503115,120.38662]],[[36.1503823,120.3864496],[36.1503232,120.3865974],[36.1505487,120.3867359],[36.1506079,120.3865881],[36.1503823,120.3864496]],[[36.1504423,120.3862766],[36.1503832,120.3864244],[36.1506087,120.3865629],[36.1506679,120.3864151],[36.1504423,120.3862766]],[[36.1501895,120.3861265],[36.1501303,120.3862743],[36.1503559,120.3864128],[36.150415,120.386265],[36.1501895,120.3861265]],[[36.1501265,120.3862994],[36.1500673,120.3864472],[36.1502929,120.3865857],[36.150352,120.3864379],[36.1501265,120.3862994]],[[36.15006,120.3864713],[36.1500009,120.3866191],[36.1502264,120.3867576],[36.1502856,120.3866098],[36.15006,120.3864713]],[[36.1499932,120.3866402],[36.149934,120.3867879],[36.1501596,120.3869265],[36.1502187,120.3867786],[36.1499932,120.3866402]],[[36.1499305,120.3868113],[36.1498713,120.3869591],[36.1500969,120.3870976],[36.150156,120.3869498],[36.1499305,120.3868113]]],"roads":[[[36.1528421,120.3902202],[36.1527644,120.3902934],[36.1526579,120.390333],[36.152558,120.3903266],[36.1509602,120.3894156],[36.1498281,120.3887072],[36.148202,120.3877277],[36.1480966,120.3876634],[36.1452468,120.3859245],[36.1450731,120.3858164]],[[36.1450731,120.3858164],[36.1452124,120.3860259],[36.147823,120.3875996],[36.148061,120.3877407],[36.1494427,120.3885599],[36.150679,120.3893548],[36.1525129,120.3904209],[36.1526114,120.3905116],[36.1527191,120.3906722]],[[36.1465356,120.3916802],[36.14736,120.3895511],[36.148061,120.3877407],[36.1480966,120.3876634]],[[36.1490733,120.3836948],[36.1494765,120.3839259],[36.1490225,120.3851934]],[[36.1490225,120.3851934],[36.1502077,120.3858827],[36.1509843,120.3863344]],[[36.1490225,120.3851934],[36.1486122,120.3862575],[36.1482426,120.3872159]],[[36.1486122,120.3862575],[36.1491627,120.3865797],[36.149781,120.3869416]],[[36.1493423,120.3880758],[36.1495747,120.3874869],[36.149781,120.3869416],[36.1502077,120.3858827]],[[36.1488019,120.3875103],[36.1489121,120.3872261],[36.1491627,120.3865797]],[[36.1486079,120.3870472],[36.1489121,120.3872261]]],"paths":[[[36.1495747,120.3874869],[36.1496897,120.3875554]]],"track":[[36.1496897,120.3875554],[36.1496524,120.3876639],[36.1496381,120.3877468],[36.1496382,120.3878526],[36.149659,120.3879595],[36.1496901,120.3880529],[36.1497323,120.3881357],[36.1498014,120.3882147],[36.1505566,120.3886569],[36.1506513,120.3886684],[36.1507427,120.3886617],[36.1508194,120.3886246],[36.1509142,120.3885378],[36.150965,120.3884619],[36.1510098,120.3883632],[36.1510306,120.3882626],[36.1510363,120.3881511],[36.1510198,120.38805],[36.1509868,120.3879542],[36.1509306,120.3878584],[36.1508599,120.3877883],[36.1501458,120.3873613],[36.1500552,120.3873368],[36.1499722,120.3873339],[36.1499052,120.387352],[36.1498095,120.3874069],[36.1497448,120.387467],[36.1496897,120.3875554]]},"laoshan":{"name":"南苑操场","campus":"崂山校区","prefix":"南苑跑步","center":[36.117753,120.47328],"source":"https://www.openstreetmap.org/way/382449317","approximate":true,"buildings":[[[36.1194406,120.4724597],[36.1192375,120.4724407],[36.1192315,120.4722686],[36.1189616,120.4719651],[36.1188975,120.4719515],[36.1188939,120.4717921],[36.1186263,120.4717881],[36.1186189,120.4725461],[36.1186595,120.4725945],[36.118664,120.472671],[36.118692,120.4727033],[36.1187303,120.4727293],[36.1187663,120.4727363],[36.1187947,120.4727271],[36.1188206,120.4727052],[36.1188441,120.4726705],[36.1193047,120.4726742],[36.1193067,120.4727253],[36.1194327,120.4727336],[36.1194406,120.4724597]],[[36.1176326,120.4716286],[36.1176281,120.4724859],[36.1178482,120.4724877],[36.1178528,120.4716303],[36.1176326,120.4716286]],[[36.1175827,120.4719032],[36.1173984,120.4719016],[36.1173951,120.4724559],[36.1175794,120.4724575],[36.1175827,120.4719032]],[[36.1184009,120.4715941],[36.1182014,120.4715848],[36.1181761,120.4724199],[36.1183983,120.4724302],[36.1184238,120.4715884],[36.1184009,120.4715941]],[[36.1181284,120.4715911],[36.1179349,120.4715899],[36.1179325,120.4721539],[36.118126,120.4721552],[36.1181284,120.4715911]],[[36.1192012,120.4740471],[36.1190901,120.4740183],[36.1189142,120.4740023],[36.1188418,120.4740215],[36.1187203,120.4740119],[36.1187152,120.4745528],[36.1188364,120.4745575],[36.1188341,120.474524],[36.1191211,120.474524],[36.1191418,120.4744984],[36.1192012,120.4744984],[36.1192012,120.4743063],[36.1191314,120.4743031],[36.1191263,120.4741399],[36.1192012,120.4741175],[36.1192012,120.4740471]],[[36.1191547,120.4731029],[36.1191547,120.473727],[36.1190461,120.473727],[36.1190539,120.4736598],[36.1188832,120.473663],[36.1188082,120.4737238],[36.1188031,120.4738134],[36.1187022,120.4737942],[36.1187074,120.4731381],[36.1191547,120.4731029]],[[36.1192142,120.4756058],[36.1192193,120.4755034],[36.1191288,120.4755034],[36.1191392,120.4753594],[36.119209,120.4753498],[36.1192142,120.4751449],[36.1191469,120.4750713],[36.1187333,120.4750841],[36.1187358,120.4756122],[36.1192142,120.4756058]],[[36.1165291,120.4747777],[36.1166702,120.4747572],[36.1166635,120.4749893],[36.1168013,120.4749462],[36.1168245,120.4752789],[36.1166519,120.4753159],[36.1166486,120.4751023],[36.1165391,120.4750982],[36.1165291,120.4747777]],[[36.1169423,120.4748455],[36.1170866,120.4748065],[36.1171082,120.4750324],[36.1172194,120.4749852],[36.1172426,120.4753138],[36.1170767,120.4753323],[36.1170883,120.4751844],[36.1169688,120.4751701],[36.1169423,120.4748455]],[[36.1175396,120.4748661],[36.1173837,120.4748722],[36.1173886,120.475166],[36.1175181,120.4751721],[36.1174948,120.4753693],[36.1176807,120.4753837],[36.117684,120.4750961],[36.1175745,120.4751023],[36.1175396,120.4748661]],[[36.117221,120.4742396],[36.1172426,120.4745518],[36.1173505,120.47456],[36.1173472,120.4747223],[36.1175413,120.4747284],[36.117538,120.4745066],[36.1174417,120.4744984],[36.1173969,120.4742149],[36.117221,120.4742396]],[[36.1169506,120.4743176],[36.1160828,120.474482],[36.1160944,120.4746833],[36.1169722,120.4745518],[36.1169506,120.4743176]],[[36.1164233,120.4737391],[36.1164681,120.4742526],[36.1169891,120.4741848],[36.1169609,120.4739424],[36.1168945,120.4739609],[36.1168945,120.4738562],[36.1168132,120.4738541],[36.1167535,120.4736836],[36.1164233,120.4737391]],[[36.1171391,120.4709073],[36.116943,120.4709275],[36.1169656,120.4715922],[36.1171919,120.4715844],[36.1171391,120.4709073]]],"courts":[[[36.118435,120.473876],[36.1184821,120.4738743],[36.1184821,120.4739481],[36.1174433,120.4739686],[36.1174473,120.4738739],[36.118435,120.473876]],[[36.1184644,120.4741541],[36.1184548,120.475125],[36.1178983,120.4751166],[36.1179079,120.4741456],[36.1184644,120.4741541]],[[36.1178929,120.4751926],[36.1178911,120.4755748],[36.1184407,120.4755788],[36.1184424,120.4751965],[36.1178929,120.4751926]],[[36.1181204,120.4722119],[36.1179315,120.4722174],[36.1179359,120.4724533],[36.1181249,120.4724478],[36.1181204,120.4722119]],[[36.1165385,120.4712917],[36.115942,120.4713294],[36.1159477,120.4718839],[36.1165576,120.4718344],[36.1165385,120.4712917]]],"woods":[],"paths":[[[36.1193065,120.4747407],[36.118955,120.4747448]],[[36.1187969,120.4747453],[36.1185892,120.4747493]],[[36.1181435,120.472529],[36.1181388,120.4721922],[36.1178832,120.4721903]]],"roads":[[[36.1175627,120.47118],[36.1175673,120.4713033],[36.1175549,120.4713735],[36.1174497,120.4715905],[36.1166678,120.4729428],[36.1164132,120.4733032],[36.1161184,120.4736182],[36.1148387,120.4747224],[36.1145597,120.475045],[36.1144515,120.4751836],[36.1141847,120.4755396],[36.1137848,120.4762014],[36.1130741,120.4775545],[36.1129977,120.4777043]],[[36.1201333,120.4790971],[36.1201797,120.4790523],[36.1203465,120.4790147],[36.1205132,120.4789711],[36.1207424,120.4788088],[36.1208999,120.4786876],[36.1209462,120.4786019],[36.1211262,120.4783378],[36.1211763,120.4782141],[36.1212921,120.4778077],[36.1214441,120.4774053],[36.1212452,120.4772538],[36.1205355,120.4766802],[36.1204479,120.4766094],[36.1200905,120.4764096],[36.1200518,120.476388],[36.119924,120.4758502],[36.1198474,120.475091],[36.1198254,120.4747938],[36.1198175,120.4746867],[36.1198105,120.4745729],[36.1197753,120.4739963],[36.1197707,120.4739205],[36.1196492,120.473414],[36.1195722,120.4729203],[36.1194998,120.4724756],[36.1192314,120.4721083],[36.1190054,120.4718285],[36.1188311,120.4717177],[36.1184892,120.4716688]],[[36.1184651,120.4725412],[36.1182374,120.4725286],[36.1181435,120.472529],[36.117883,120.4725301],[36.1170647,120.4725689]],[[36.117883,120.4725301],[36.1178832,120.4721903],[36.1178837,120.4715033],[36.1178686,120.4709543],[36.1178669,120.470156],[36.1178657,120.4697881],[36.1178799,120.4688495]],[[36.1184927,120.4715139],[36.1178837,120.4715033]],[[36.1192698,120.4738513],[36.1185825,120.4738384]],[[36.1197452,120.4790936],[36.1192297,120.478863],[36.1190999,120.4787672],[36.1188525,120.4784788],[36.1187022,120.4782309],[36.1186344,120.4780741],[36.118596,120.4778966],[36.1185602,120.4777315],[36.1185613,120.4775408],[36.1185655,120.4767783],[36.1185952,120.47604],[36.1185965,120.4756838],[36.1185892,120.4747493],[36.1185825,120.4738384],[36.1185824,120.4732878],[36.1185809,120.4729844],[36.1184651,120.4725412],[36.1184892,120.4722416],[36.1184892,120.4716688],[36.1184927,120.4715139],[36.1184892,120.4714033],[36.1184818,120.4699356],[36.1184803,120.4687941]],[[36.1189517,120.474562],[36.118955,120.4747448],[36.118959,120.4749664],[36.1187969,120.4749664],[36.1187969,120.4747453],[36.1187969,120.474556],[36.1188364,120.4745575],[36.1189517,120.474562]],[[36.1195722,120.4729203],[36.1192532,120.4729485],[36.1187257,120.4729784],[36.1185809,120.4729844]],[[36.1163207,120.4736844],[36.1163987,120.4736012],[36.1164366,120.4735851],[36.1166457,120.4735784],[36.1166826,120.4735945],[36.1169577,120.4738158],[36.116974,120.4738681],[36.1169956,120.4740532],[36.1170379,120.4741095],[36.1170845,120.474135],[36.1171343,120.474198],[36.1172546,120.4750054]],[[36.1158039,120.4695873],[36.1164872,120.470234],[36.1167833,120.4705234],[36.1168375,120.4711284],[36.1168819,120.4716231]],[[36.1131341,120.477599],[36.1138559,120.4762228],[36.1142259,120.4756098],[36.1145071,120.4752329],[36.1146091,120.4751042],[36.1148737,120.4747985],[36.1161708,120.4736826],[36.1164743,120.4733519],[36.1167208,120.472994],[36.1175281,120.4715913],[36.1176217,120.4713971],[36.1176368,120.4713141],[36.1176318,120.4711716]]],"track":[[36.1171364,120.4729762],[36.117113,120.4730127],[36.1170927,120.473052],[36.1170758,120.4730938],[36.1170624,120.4731376],[36.1170528,120.4731829],[36.117047,120.4732292],[36.117045,120.473276],[36.117047,120.4733228],[36.1170528,120.4733691],[36.1170624,120.4734144],[36.1170758,120.4734582],[36.1170927,120.4735],[36.117113,120.4735393],[36.1171364,120.4735758],[36.1171628,120.4736089],[36.1171917,120.4736384],[36.117223,120.473664],[36.1172562,120.4736853],[36.117291,120.4737021],[36.117327,120.4737142],[36.1173638,120.4737215],[36.117401,120.473724],[36.118105,120.473728],[36.118143,120.4737256],[36.1181807,120.4737183],[36.1182175,120.4737063],[36.1182531,120.4736896],[36.118287,120.4736685],[36.118319,120.4736432],[36.1183486,120.473614],[36.1183755,120.4735811],[36.1183995,120.473545],[36.1184202,120.473506],[36.1184375,120.4734646],[36.1184512,120.4734212],[36.118461,120.4733763],[36.118467,120.4733304],[36.118469,120.473284],[36.118467,120.4732376],[36.118461,120.4731917],[36.1184512,120.4731468],[36.1184375,120.4731034],[36.1184202,120.473062],[36.1183995,120.473023],[36.1183755,120.4729869],[36.1183486,120.472954],[36.118319,120.4729248],[36.118287,120.4728995],[36.1182531,120.4728784],[36.1182175,120.4728617],[36.1181807,120.4728497],[36.118143,120.4728424],[36.118105,120.47284],[36.117401,120.472828],[36.1173638,120.4728305],[36.117327,120.4728378],[36.117291,120.4728499],[36.1172562,120.4728667],[36.117223,120.472888],[36.1171917,120.4729136],[36.1171628,120.4729431],[36.1171364,120.4729762]],"pitch":[[36.118237,120.472904],[36.118237,120.473664],[36.117261,120.473656],[36.117269,120.472896],[36.118237,120.472904]]}};
+
+
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+const FIT_EPOCH = Date.UTC(1989, 11, 31);
+const CIRCLE = 2 ** 31 / 180;
+const T = [0, 1, 2, 0x83, 0x84, 0x85, 0x86, 7, 0x88, 0x89, 10, 0x8b, 0x8c, 13, 0x8e, 0x8f, 0x90];
+const TYPES = [
+  ['Uint8',1,255,0,254], ['Int8',1,127,-128,126], ['Uint8',1,255,0,254],
+  ['Int16',2,32767,-32768,32766], ['Uint16',2,65535,0,65534],
+  ['Int32',4,2147483647,-2147483648,2147483646], ['Uint32',4,4294967295,0,4294967294],
+  ['String',1,null], ['Float32',4,NaN,-3.4028234663852886e38,3.4028234663852886e38],
+  ['Float64',8,NaN,-Number.MAX_VALUE,Number.MAX_VALUE], ['Uint8',1,0,1,255],
+  ['Uint16',2,0,1,65535], ['Uint32',4,0,1,4294967295], ['Uint8',1,null,0,255],
+  ['BigInt64',8,9223372036854775807n,-9223372036854775808n,9223372036854775806n],
+  ['BigUint64',8,18446744073709551615n,0n,18446744073709551614n],
+  ['BigUint64',8,0n,1n,18446744073709551615n]
+];
+const MESSAGE_NAMES = {0:'文件信息',3:'用户档案',7:'区间目标',12:'运动类型',18:'活动汇总',19:'分段 / 圈',20:'逐点记录',21:'事件',23:'设备信息',26:'训练计划',27:'训练步骤',34:'活动结束',49:'文件创建',78:'心率变异',101:'游泳长度',132:'心率',140:'生理指标',142:'赛段',206:'开发者字段说明',207:'开发者信息'};
+const COMMON = {253:['时间戳',1,0,'FIT 秒'],254:['记录索引']};
+const FILE_FIELDS = {0:['文件类型'],1:['制造商编号'],2:['产品编号'],3:['序列号'],4:['创建时间',1,0,'FIT 秒'],5:['文件编号'],8:['产品名称']};
+const RECORD_FIELDS = {
+  0:['纬度',CIRCLE,0,'°'],1:['经度',CIRCLE,0,'°'],2:['海拔',5,500,'m'],3:['心率',1,0,'bpm'],4:['步频 / 踏频',1,0,'转/分钟'],
+  5:['累计距离',100,0,'m'],6:['速度',1000,0,'m/s'],7:['功率',1,0,'W'],8:['压缩速度 / 距离'],9:['坡度',100,0,'%'],
+  10:['阻力'],11:['相对路线时间',1000,0,'s'],12:['步幅',100,0,'m'],13:['温度',1,0,'°C'],17:['每秒速度',16,0,'m/s'],
+  18:['周期数'],19:['累计周期数'],28:['压缩累计功率'],29:['累计功率'],30:['左右平衡'],31:['GPS 精度',1,0,'m'],
+  32:['垂直速度',1000,0,'m/s'],33:['热量',1,0,'kcal'],39:['垂直振幅',10,0,'mm'],40:['触地时间占比',100,0,'%'],
+  41:['触地时间',10,0,'ms'],42:['活动类型'],50:['区间'],52:['精细踏频',256,0,'转/分钟'],53:['踏频小数',128,0,'转/分钟'],
+  62:['设备索引'],73:['增强速度',1000,0,'m/s'],78:['增强海拔',5,500,'m'],81:['电量',2,0,'%'],
+  83:['垂直振幅比',100,0,'%'],84:['触地平衡',100,0,'%'],85:['步长',10,0,'mm'],139:['核心温度',100,0,'°C']
+};
+const TIMING = {0:['事件'],1:['事件类型'],2:['开始时间',1,0,'FIT 秒'],3:['起点纬度',CIRCLE,0,'°'],4:['起点经度',CIRCLE,0,'°'],
+  7:['总耗时',1000,0,'s'],8:['计时器时长',1000,0,'s'],9:['总距离',100,0,'m'],10:['总周期数'],11:['热量',1,0,'kcal']};
+const AVG = [['平均速度',1000,0,'m/s'],['最高速度',1000,0,'m/s'],['平均心率',1,0,'bpm'],['最高心率',1,0,'bpm'],
+  ['平均步频 / 踏频',1,0,'转/分钟'],['最高步频 / 踏频',1,0,'转/分钟'],['平均功率',1,0,'W'],['最高功率',1,0,'W'],['累计爬升',1,0,'m'],['累计下降',1,0,'m']];
+const byOffset = (items, start) => Object.fromEntries(items.map((item, index) => [start + index, item]));
+const coords = (first, names) => byOffset(names.flatMap(name => [[name+'纬度',CIRCLE,0,'°'],[name+'经度',CIRCLE,0,'°']]), first);
+const FIELD_NAMES = {
+  0:FILE_FIELDS, 20:RECORD_FIELDS,
+  18:{...TIMING,...byOffset(AVG,14),...coords(29,['东北角','西南角']),...coords(38,['终点']),
+    5:['运动类型'],6:['子运动类型'],24:['有氧训练效果',10],25:['首圈索引'],26:['圈数'],27:['事件组'],28:['触发方式'],
+    124:AVG[0],125:AVG[1]},
+  19:{...TIMING,...byOffset(AVG,13),...coords(5,['终点']),...coords(27,['东北角','西南角']),
+    23:['强度'],24:['触发方式'],25:['运动类型'],39:['子运动类型'],110:AVG[0],111:AVG[1]},
+  21:{0:['事件'],1:['事件类型'],2:['16 位事件值'],3:['事件值'],4:['事件组']},
+  23:{0:['设备索引'],1:['设备类型'],2:['制造商编号'],3:['序列号'],4:['产品编号'],5:['软件版本',100],6:['硬件版本'],10:['电压',256,0,'V'],11:['电池状态'],27:['产品名称']},
+  34:{0:['总计时',1000,0,'s'],1:['活动段数'],2:['活动类型'],3:['事件'],4:['事件类型'],5:['本地时间戳',1,0,'FIT 秒']},
+  206:byOffset([['开发者索引'],['字段编号'],['基础类型'],['字段名称'],['数组长度'],['组合字段'],['比例'],['偏移'],['单位'],['位数']],0)
+};
+const typeIndex = (field) => {
+  const type = field.base & 31;
+  return TYPES[type] && field.size % TYPES[type][1] === 0 ? type : 13;
+};
+const bytesView = bytes => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+function fitCrc(bytes) {
+  let crc = 0;
+  for (const byte of bytes) {
+    crc ^= byte;
+    for (let bit=0; bit<8; bit++) crc = (crc >>> 1) ^ (crc & 1 ? 0xa001 : 0);
+  }
+  return crc;
+}
+function join(parts, length = parts.reduce((sum, part) => sum + part.length, 0)) {
+  const bytes = new Uint8Array(length);
+  let pos = 0;
+  for (const part of parts) { bytes.set(part, pos); pos += part.length; }
+  return bytes;
+}
+function fitFile(parts, originalHeader = null) {
+  const body = join(parts);
+  const header = originalHeader ? originalHeader.slice() : new Uint8Array([14,0x20,0x34,0x08,0,0,0,0,46,70,73,84,0,0]);
+  const view = bytesView(header);
+  view.setUint32(4,body.length,true);
+  if (header.length >= 14) view.setUint16(header.length-2,fitCrc(header.subarray(0,header.length-2)),true);
+  const result = join([header,body,new Uint8Array(2)]);
+  bytesView(result).setUint16(result.length-2,fitCrc(result.subarray(0,-2)),true);
+  return result;
+}
+function rawValues(field, bytes, little) {
+  const type = typeIndex(field);
+  const [method, width, invalid] = TYPES[type];
+  if (type === 7) {
+    const zero = bytes.indexOf(0);
+    return [decoder.decode(zero < 0 ? bytes : bytes.subarray(0,zero))];
+  }
+  const view = bytesView(bytes);
+  const values = [];
+  for (let i=0; i<bytes.length; i+=width) {
+    const value = view['get'+method](i,little);
+    values.push(value === invalid || Number.isNaN(value) ? null : value);
+  }
+  return values;
+}
+function fitDefinition(def, fields = def.fields) {
+  const native = fields.filter(field => field.dev === undefined);
+  const dev = fields.filter(field => field.dev !== undefined);
+  if (native.length > 255) throw new Error('FIT 定义的字段数量超过上限。');
+  const bytes = new Uint8Array(6 + 3*native.length + (dev.length ? 1+3*dev.length : 0));
+  bytes.set([0x40 | (dev.length ? 0x20 : 0) | def.local,0,def.little ? 0 : 1],0);
+  bytesView(bytes).setUint16(3,def.global,def.little);
+  bytes[5] = native.length;
+  let pos=6;
+  for (const field of native) { bytes.set([field.id,field.size,field.base],pos); pos+=3; }
+  if (dev.length) {
+    bytes[pos++]=dev.length;
+    for (const field of dev) { bytes.set([field.id,field.size,field.dev],pos); pos+=3; }
+  }
+  return bytes;
+}
+function fieldBytes(field, values, little) {
+  const type = typeIndex(field);
+  const [method, width, invalid, min, max] = TYPES[type];
+  const result = new Uint8Array(field.size);
+  if (type === 7) {
+    const encoded = encoder.encode(values[0]);
+    if (encoded.length >= result.length || values[0].includes(String.fromCharCode(0))) throw new Error('文本最多可占 '+(result.length-1)+' 个 UTF-8 字节。');
+    result.set(encoded);
+    return result;
+  }
+  if (values.length !== field.size / width) throw new Error('此字段需要 '+(field.size / width)+' 个值。');
+  const view = bytesView(result);
+  for (let i=0; i<values.length; i++) {
+    const value = values[i];
+    if (value !== null && (value < min || value > max || (typeof value === 'number' && !Number.isFinite(value)))) throw new Error('值超出 FIT 字段范围（'+min+' 至 '+max+'）。');
+    if (value === null && (type === 8 || type === 9)) result.fill(255,i*width,(i+1)*width);
+    else view['set'+method](i*width,value ?? invalid,little);
+  }
+  return result;
+}
+function parseFit(bytes) {
+  const view = bytesView(bytes);
+  const files = [];
+  let pos=0;
+  let rowId=0;
+  const groups = new Map();
+  while (pos < bytes.length) {
+    const start=pos, size=bytes[pos];
+    if (size<12 || pos+size+2>bytes.length || decoder.decode(bytes.subarray(pos+8,pos+12))!=='.FIT') throw new Error('文件头不是有效的 FIT 格式。');
+    const header=bytes.subarray(pos,pos+size);
+    const end=pos+size+view.getUint32(pos+4,true);
+    if (end+2>bytes.length) throw new Error('FIT 文件内容不完整。');
+    if (size>=14 && view.getUint16(pos+size-2,true) && fitCrc(header)!==0) throw new Error('FIT 文件头校验失败。');
+    if (fitCrc(bytes.subarray(start,end+2)) !== 0) throw new Error('FIT 文件校验失败，文件可能已损坏。');
+    pos+=size;
+    const chunks=[], locals=[], devFields = new Map();
+    let timestamp=null;
+    const take=(count) => {
+      if (pos+count>end) throw new Error('FIT 记录内容不完整。');
+      const data=bytes.subarray(pos,pos+count);
+      pos+=count;
+      return data;
+    };
+    while (pos<end) {
+      const at=pos, flag=take(1)[0], compressed=Boolean(flag&0x80);
+      const local=compressed ? (flag>>5)&3 : flag&15;
+      if (!compressed && (flag&0x40)) {
+        const info=take(5);
+        if (info[1]>1) throw new Error('FIT 字段字节序无效。');
+        const little=info[1]===0;
+        const fields=[];
+        for (let i=0;i<info[4];i++) {
+          const [id,size,base]=take(3);
+          fields.push({id,size,base});
+        }
+        if (flag&0x20) {
+          const count=take(1)[0];
+          for (let i=0;i<count;i++) {
+            const [id,size,dev]=take(3);
+            fields.push({id,size,dev,base:13});
+          }
+        }
+        locals[local]={local,global:bytesView(info).getUint16(2,little),little,fields,raw:bytes.subarray(at,pos)};
+        chunks.push({raw:locals[local].raw});
+        continue;
+      }
+      const def=locals[local];
+      if (!def) throw new Error('FIT 记录缺少对应的字段定义。');
+      const fields=[];
+      if (compressed) {
+        if (timestamp === null) throw new Error('压缩时间戳缺少起始时间。');
+        timestamp += ((flag&31) - (timestamp%32) + 32) % 32;
+      }
+      for (const field of def.fields) {
+        const isTime=field.dev===undefined && field.id===253 && field.size===4 && (field.base&31)===6;
+        const key=field.dev===undefined ? String(field.id) : 'd'+field.dev+'-'+field.id;
+        const devMeta=devFields.get(key);
+        const codec=devMeta ? {...field,base:devMeta.base} : field;
+        const raw=compressed && isTime ? fieldBytes(codec,[timestamp],def.little) : take(field.size);
+        if (isTime && !compressed) timestamp=rawValues(codec,raw,def.little)[0] ?? timestamp;
+        fields.push({...codec,wire:field,key,raw,devMeta});
+      }
+      if (compressed && !fields.some(field => field.key==='253')) {
+        const wire={id:253,size:4,base:0x86};
+        fields.unshift({...wire,wire,key:'253',raw:fieldBytes(wire,[timestamp],def.little)});
+      }
+      const row={id:rowId++,global:def.global,local,little:def.little,fields,raw:bytes.subarray(at,pos),compressed,def,flag};
+      if (def.global===206) {
+        const get=id=>readRow(row,id);
+        const idx=get(0), fieldId=get(1), base=get(2);
+        if (idx!==null && fieldId!==null && base!==null) devFields.set('d'+idx+'-'+fieldId,{base,meta:[get(3)||'开发者字段',get(6)||1,get(7)||0,get(8)||'']});
+      }
+      if (!groups.has(row.global)) groups.set(row.global,[]);
+      groups.get(row.global).push(row);
+      chunks.push(row);
+    }
+    files.push({header,chunks});
+    pos=end+2;
+  }
+  if (!rowId) throw new Error('FIT 文件内没有可编辑的记录。');
+  return {files,groups,bytes,rowCount:rowId};
+}
+function readRow(row,id) {
+  const field=row.fields.find(item=>item.key===String(id));
+  return field ? rawValues(field,field.raw,row.little)[0] : null;
+}
+function metadata(row,field) {
+  return field.devMeta?.meta || (field.dev===undefined && (FIELD_NAMES[row.global]?.[field.id] || COMMON[field.id])) || ['字段 '+field.key];
+}
+function displayValues(row,field) {
+  const [,scale=1,offset=0]=metadata(row,field);
+  return rawValues(field,field.raw,row.little).map(value=>{
+    if (value===null) return '';
+    if (typeof value!=='number') return String(value);
+    if (scale===1 && offset===0) return String(value);
+    return String(Number((value/scale-offset).toPrecision(13)));
+  }).join(typeIndex(field)===7 ? '' : ', ');
+}
+function physicalValues(row,field,text) {
+  const type=typeIndex(field);
+  if (type===7) return [text];
+  const [,scale=1,offset=0]=metadata(row,field);
+  return text.split(',').map(token=>{
+    token=token.trim();
+    if (!token) return null;
+    if (type>=14) {
+      if (!/^[+-]?\d+$/.test(token)) throw new Error('请输入整数。');
+      return BigInt(token);
+    }
+    const value=(Number(token)+offset)*scale;
+    if (!Number.isFinite(value)) throw new Error('请输入有效数字。');
+    return type===8 || type===9 ? value : Math.round(value);
+  });
+}
+function randomInt(min,max) {
+  if (typeof min!=='bigint') return min+Math.floor(Math.random()*(max-min+1));
+  const span=max-min+1n, limit=(1n<<64n)/span*span;
+  let number;
+  do { number=(BigInt(Math.floor(Math.random()*2**32))<<32n)|BigInt(Math.floor(Math.random()*2**32)); } while (number>=limit);
+  return min+number%span;
+}
+const additionalTimeFields={
+  0:[4],18:[2],19:[2],21:[15],34:[5],72:[4],101:[2],142:[2],160:[6],312:[9,27]
+};
+const absoluteFitTime=value=>typeof value==='number' && value>=0x10000000 && value<=0xfffffffe;
+function activityAnchor(model) {
+  for (const [global,id] of [[18,2],[19,2],[20,253]]) {
+    let first=null;
+    for (const row of model.groups.get(global) ?? []) {
+      const field=row.fields.find(item=>item.key===String(id) && typeIndex(item)===6 && item.size===4);
+      if (!field) continue;
+      const value=rawValues(field,field.raw,row.little)[0];
+      if (absoluteFitTime(value) && (!first || value<first.value)) first={row,field,value};
+    }
+    if (first) return first;
+  }
+  throw new Error('导入的 FIT 缺少可用于排期的活动开始时间。');
+}
+function editedValues(rules,route,row,field) {
+  const options=rules.get(row.global)?.get(field.key);
+  const rule=options?.rows.get(row.id) ?? options?.all;
+  return rule ? rule.sample(row,field) : route?.get(row.id)?.get(field.key);
+}
+function activityDateField(row,field) {
+  return field.dev===undefined && typeIndex(field)===6
+    && (field.id===253 || additionalTimeFields[row.global]?.includes(field.id));
+}
+function patchFit(model, rules, route = null, schedule = null) {
+  if (!rules.size && !route && !schedule) return model.bytes;
+  let delta=0, anchorValues;
+  if (schedule) {
+    const {anchor,target}=schedule;
+    anchorValues=editedValues(rules,route,anchor.row,anchor.field) ?? [anchor.value];
+    if (!absoluteFitTime(anchorValues[0])) throw new Error('排期需要有效的活动开始时间。');
+    delta=target-anchorValues[0];
+  }
+  if (!delta && !rules.size && !route) return model.bytes;
+  return join(model.files.map(file => {
+    const parts=[];
+    for (const row of file.chunks) {
+      if (!row.fields) { parts.push(row.raw); continue; }
+      const active=rules.get(row.global);
+      const newGps=route?.get(row.id);
+      if (!delta && !active && !row.compressed && !newGps) { parts.push(row.raw); continue; }
+      if (row.compressed && !row.def.fields.some(field=>field.id===253 && field.dev===undefined)) {
+        parts.push(fitDefinition(row.def,row.fields.map(field=>field.wire)));
+      }
+      parts.push(Uint8Array.of(row.compressed ? row.local : row.flag));
+      for (const field of row.fields) {
+        let values=row===schedule?.anchor.row && field===schedule.anchor.field
+          ? anchorValues : editedValues(rules,route,row,field);
+        if (delta && activityDateField(row,field)) {
+          const shifted=(values ?? rawValues(field,field.raw,row.little)).map(value=>{
+            if (!absoluteFitTime(value)) return value;
+            const time=value+delta;
+            if (!absoluteFitTime(time)) throw new Error('改期后的时间超出 FIT 支持范围。');
+            return time;
+          });
+          values=shifted;
+        }
+        parts.push(values ? fieldBytes(field,values,row.little) : field.raw);
+      }
+      if (row.compressed && !row.def.fields.some(field=>field.id===253 && field.dev===undefined)) parts.push(row.def.raw);
+    }
+    return fitFile(parts,file.header);
+  }));
+}
+const lonMetersAt=latitude=>111195*Math.cos(latitude*Math.PI/180);
+const wrapLongitude=longitude=>((longitude+180)%360+360)%360-180;
+function unwrapTrack(track) {
+  let previous=track[0]?.[1] ?? 0;
+  return track.map(([lat,lon])=>{
+    previous+=wrapLongitude(lon-previous);
+    return [lat,previous];
+  });
+}
+function routeDistance(a,b) {
+  const north=(b[0]-a[0])*111195;
+  const east=wrapLongitude(b[1]-a[1])*lonMetersAt((a[0]+b[0])/2);
+  return Math.hypot(north,east);
+}
+function makeCustomLocation(name,segments,closedOverride) {
+  let track=[], length=0, segmentCount=0;
+  for (const segment of segments) {
+    const points=[];
+    let distance=0;
+    for (const point of segment) {
+      if (!Array.isArray(point) || point.length<2) continue;
+      const [lat,lon]=point;
+      if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat)>90 || Math.abs(lon)>180) continue;
+      const previous=points.at(-1);
+      const step=previous ? routeDistance(previous,point) : 0;
+      if (previous && step<0.001) continue;
+      points.push([lat,lon]);
+      distance+=step;
+    }
+    if (points.length<2) continue;
+    segmentCount++;
+    if (distance>length) { track=points;length=distance; }
+  }
+  if (track.length<2) throw new Error('路线需要至少两个不同的有效 GPS 点。');
+  const gap=routeDistance(track[0],track.at(-1));
+  const closed=track.length>=3 && (closedOverride ?? gap<=Math.min(5,length/20));
+  if (closed && gap>0.001) {
+    track.push(track[0]);
+    length+=gap;
+  } else if (closed) track[track.length-1]=track[0];
+  const bounds=unwrapTrack(track).reduce(([n,e,s,w],[lat,lon])=>
+    [Math.max(n,lat),Math.max(e,lon),Math.min(s,lat),Math.min(w,lon)],[-90,-Infinity,90,Infinity]);
+  const [north,east,south,west]=bounds;
+  return {
+    name,track,length,closed,segmentCount,custom:true,prefix:'自定义跑步',
+    center:[(north+south)/2,wrapLongitude((east+west)/2)]
+  };
+}
+function makeTrack(laneOffset=0,startOffset=0,location=LOCATIONS.sifang) {
+  const closed=location.closed ?? true;
+  const original=location.custom ? unwrapTrack(location.track) : location.track;
+  const vertices=closed ? original.slice(0,-1) : original;
+  const lonMeters=Math.max(lonMetersAt(location.center[0]),1);
+  const normals=original.slice(0,-1).map(([lat,lon],index)=>{
+    const next=original[index+1];
+    const east=(next[1]-lon)*lonMeters;
+    const north=(next[0]-lat)*111195;
+    const length=Math.hypot(east,north);
+    return [-north/length,east/length];
+  });
+  const points=vertices.map(([lat,lon],index)=>{
+    const previous=closed ? (index+normals.length-1)%normals.length : Math.max(0,index-1);
+    const [a,b]=normals[previous];
+    const [c,d]=normals[Math.min(index,normals.length-1)];
+    const miter=laneOffset/Math.max(.5,1+a*c+b*d);
+    return [lat+(b+d)*miter/111195,lon+(a+c)*miter/lonMeters];
+  });
+  if (closed) {
+    const [lat,lon]=points[0];
+    points.push([lat,lon+original.at(-1)[1]-original[0][1]]);
+  }
+  const lengths=[0];
+  for (let i=1;i<points.length;i++) {
+    const [a,b]=points[i-1], [c,d]=points[i];
+    lengths.push(lengths.at(-1)+Math.hypot((a-c)*111195,(b-d)*lonMeters));
+  }
+  const total=lengths.at(-1);
+  const start=closed ? startOffset : Math.min(total,Math.max(0,startOffset));
+  const cycle=closed ? total : 2*total;
+  return distance=>{
+    const traveled=((distance+start)%cycle+cycle)%cycle;
+    const local=traveled>total ? cycle-traveled : traveled;
+    let lo=1,hi=lengths.length-1;
+    while (lo<hi) {
+      const mid=Math.floor((lo+hi)/2);
+      if (lengths[mid]<=local) lo=mid+1;
+      else hi=mid;
+    }
+    const f=local===total ? 1 : (local-lengths[lo-1])/(lengths[lo]-lengths[lo-1]);
+    const [lat,lon]=points[lo-1].map((point,axis)=>point+(points[lo][axis]-point)*f);
+    return [Math.max(-90,Math.min(90,lat)),wrapLongitude(lon)];
+  };
+}
+const wireCoord=value=>Math.min(2147483646,Math.round(value*CIRCLE));
+function definition(global,local,spec) {
+  const fields=spec.map(([id,type])=>({id,base:T[type],size:TYPES[type][1]}));
+  return {global,local,fields,little:true};
+}
+function dataMessage(def,values) {
+  return join([Uint8Array.of(def.local),...def.fields.map((field,i)=>fieldBytes(field,[values[i]],true))]);
+}
+function makeActivity(config,serial) {
+  const start=Math.round((config.start-FIT_EPOCH)/1000);
+  const duration=Math.max(1,Math.round(config.distance*config.pace));
+  const finish=start+duration;
+  const distance=Math.round(config.distance*100000);
+  const speed=Math.round(distance*10/duration);
+  const cadence=Math.floor(config.cadence/2);
+  const frac=config.cadence%2*64;
+  const file=definition(0,0,[[0,0],[1,4],[3,12],[4,6]]);
+  const event=definition(21,1,[[253,6],[0,0],[1,0]]);
+  const record=definition(20,2,[[253,6],[0,5],[1,5],[2,4],[3,2],[4,2],[5,6],[6,4],[13,1],[53,2],[73,6],[78,6]]);
+  const lap=definition(19,3,[[254,4],[253,6],[0,0],[1,0],[2,6],[3,5],[4,5],[5,5],[6,5],[7,6],[8,6],[9,6],[10,6],[11,4],[13,4],[14,4],[15,2],[16,2],[17,2],[18,2],[25,0]]);
+  const session=definition(18,4,[[254,4],[253,6],[0,0],[1,0],[2,6],[3,5],[4,5],[5,0],[6,0],[7,6],[8,6],[9,6],[10,6],[11,4],[14,4],[15,4],[16,2],[17,2],[18,2],[19,2],[25,4],[26,4],[38,5],[39,5]]);
+  const activity=definition(34,5,[[253,6],[0,6],[1,4],[2,0],[3,0],[4,0],[5,6]]);
+  const parts=[fitDefinition(file),dataMessage(file,[4,255,serial,start]),fitDefinition(event),dataMessage(event,[start,0,0]),fitDefinition(record)];
+  const trackPoint=makeTrack(config.laneOffset,config.startOffset,config.location);
+  const coord = meters => trackPoint(meters).map(wireCoord);
+  const alt=Math.round((config.altitude+500)*5);
+  const pushPoint=elapsed=>{
+    const traveled=Math.round(distance*elapsed/duration);
+    parts.push(dataMessage(record,[start+elapsed,...coord(traveled/100),alt,config.hr,cadence,traveled,speed,config.temp,frac,speed,alt]));
+  };
+  for (let i=0;i<duration;i+=5) pushPoint(i);
+  pushPoint(duration);
+  const [a,b]=coord(0), [c,d]=coord(distance/100);
+  const cycles=Math.round(config.cadence*duration/120);
+  const timings=[duration*1000,duration*1000,distance,cycles,config.calories];
+  const metrics=[speed,speed,config.hr,config.hr,cadence,cadence];
+  parts.push(dataMessage(event,[finish,0,4]),fitDefinition(lap),dataMessage(lap,[0,finish,9,1,start,a,b,c,d,...timings,...metrics,1]),
+    fitDefinition(session),dataMessage(session,[0,finish,8,1,start,a,b,1,0,...timings,...metrics,0,1,c,d]),
+    fitDefinition(activity),dataMessage(activity,[finish,duration*1000,1,0,26,1,finish+28800]));
+  return fitFile(parts);
+}
+const zipTable=Uint32Array.from({length:256},(_,n)=>{
+  for(let i=0;i<8;i++) n=(n>>>1)^((n&1)?0xedb88320:0);
+  return n;
+});
+function crc32(bytes) {
+  let crc=0xffffffff;
+  for(const byte of bytes) crc=(crc>>>8)^zipTable[(crc^byte)&255];
+  return (crc^0xffffffff)>>>0;
+}
+async function zipFiles(entries) {
+  const parts=[], directory=[];
+  let offset=0;
+  for (const {name,content} of entries) {
+    let packed=content, method=0;
+    try {
+      const compressed=new Blob([content]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+      const candidate=new Uint8Array(await new Response(compressed).arrayBuffer());
+      if (candidate.length<content.length) { packed=candidate; method=8; }
+    } catch { /* Store if the browser lacks raw deflate. */ }
+    const filename=encoder.encode(name);
+    const local=new Uint8Array(30+filename.length), header=bytesView(local);
+    const central=new Uint8Array(46+filename.length), index=bytesView(central);
+    header.setUint32(0,0x04034b50,true);
+    header.setUint16(4,20,true);
+    header.setUint16(6,0x800,true);
+    header.setUint16(8,method,true);
+    header.setUint16(12,33,true);
+    header.setUint32(14,crc32(content),true);
+    header.setUint32(18,packed.length,true);
+    header.setUint32(22,content.length,true);
+    header.setUint16(26,filename.length,true);
+    local.set(filename,30);
+    index.setUint32(0,0x02014b50,true);
+    index.setUint16(4,20,true);
+    central.set(local.subarray(4,30),6);
+    index.setUint32(42,offset,true);
+    central.set(filename,46);
+    parts.push(local,packed);
+    directory.push(central);
+    offset+=local.length+packed.length;
+  }
+  const end=new Uint8Array(22), view=bytesView(end);
+  view.setUint32(0,0x06054b50,true);
+  view.setUint16(8,entries.length,true);
+  view.setUint16(10,entries.length,true);
+  view.setUint32(12,directory.reduce((sum,part)=>sum+part.length,0),true);
+  view.setUint32(16,offset,true);
+  return new Blob([...parts,...directory,end],{type:'application/zip'});
+}
+
+
+function customRouteName(value,fallback='自定义路线') {
+  if (typeof value!=='string') return fallback;
+  const safe=value.replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_').trim().replace(/\.+$/,'');
+  return Array.from(safe).slice(0,50).join('') || fallback;
+}
+function fitRouteSegments(model) {
+  return model.files.map(file=>file.chunks.filter(row=>row.global===20).flatMap(row=>{
+    const lat=readRow(row,0), lon=readRow(row,1);
+    return Number.isFinite(lat) && Number.isFinite(lon) ? [[lat/CIRCLE,lon/CIRCLE]] : [];
+  }));
+}
+function gpxRouteSegments(text) {
+  const xml=new DOMParser().parseFromString(text,'application/xml');
+  if (xml.documentElement.localName!=='gpx' || xml.doctype) throw new Error('GPX 文件格式无效。');
+  const nodes=(root,tag)=>Array.from(root.getElementsByTagNameNS('*',tag));
+  const points=(root,tag)=>nodes(root,tag).map(node=>[
+    parseFloat(node.getAttribute('lat')),
+    parseFloat(node.getAttribute('lon'))
+  ]);
+  return [
+    ...nodes(xml,'trkseg').map(segment=>points(segment,'trkpt')),
+    ...nodes(xml,'rte').map(route=>points(route,'rtept'))
+  ];
+}
+function geoJsonSegments(data) {
+  const lines=[];
+  const collect=entry=>{
+    if (!entry || typeof entry!=='object') return;
+    if (entry.type==='FeatureCollection' && Array.isArray(entry.features)) entry.features.forEach(collect);
+    if (entry.type==='Feature') collect(entry.geometry);
+    if (entry.type==='GeometryCollection' && Array.isArray(entry.geometries)) entry.geometries.forEach(collect);
+    if (entry.type==='LineString' && Array.isArray(entry.coordinates)) lines.push(entry.coordinates);
+    if (entry.type==='MultiLineString' && Array.isArray(entry.coordinates)) {
+      for (const line of entry.coordinates) if (Array.isArray(line)) lines.push(line);
+    }
+  };
+  collect(data);
+  return lines.map(line=>line.map(point=>Array.isArray(point) ? [point[1],point[0]] : null));
+}
+async function readCustomRoute(file) {
+  const fileName=customRouteName(file.name.replace(/(?:\.fit-route\.json|\.[^.]+)$/i,''));
+  if (/\.fit$/i.test(file.name)) return makeCustomLocation(fileName,fitRouteSegments(parseFit(new Uint8Array(await file.arrayBuffer()))));
+  if (/\.gpx$/i.test(file.name)) return makeCustomLocation(fileName,gpxRouteSegments(await file.text()));
+  if (/\.(?:geo)?json$/i.test(file.name)) {
+    let data;
+    try { data=JSON.parse((await file.text()).replace(/^\ufeff/,'')); }
+    catch { throw new Error('路线 JSON 格式无效。'); }
+    if (data?.format==='fit-workshop-route') {
+      if (data.version!==1 || !Array.isArray(data.points) || typeof data.closed!=='boolean') throw new Error('这个 FIT 工坊路线文件的格式或版本不受支持。');
+      return makeCustomLocation(customRouteName(data.name,fileName),[data.points],data.closed);
+    }
+    return makeCustomLocation(fileName,geoJsonSegments(data));
+  }
+  throw new Error('请选择 FIT、GPX、GeoJSON 或 FIT 工坊路线 JSON。');
+}
+
+
+const $ = id => document.getElementById(id);
+function el(name, attrs={}, text='') {
+  const element=document.createElement(name);
+  for (const [key,value] of Object.entries(attrs)) element.setAttribute(key,value);
+  element.textContent=text;
+  return element;
+}
+function button(label, className='ghost') { return el('button',{type:'button',class:className},label); }
+const inputSpecs=[
+  ['runTime','每日开跑时间','time','北京时间','18:00',0,86399,1],
+  ['distance','跑步距离','number','km',3,.05,100,.01],
+  ['pace','平均配速','pace','分:秒/km','06:00',120,1800,1],
+  ['hr','心率','number','bpm',148,1,254,1],
+  ['cadence','步频','number','步/分钟',166,1,509,1],
+  ['altitude','海拔','number','m',29,-500,9000,.2],
+  ['temp','温度','number','°C',18,-128,126,1],
+  ['calories','活动热量','number','kcal',210,0,65534,1],
+  ['startOffset','起点偏移','number','m',0,-25,25,.1],
+  ['laneOffset','跑道横向偏移','number','m',0,-2,2,.1],
+  ['prefix','文件名前缀','text','', LOCATIONS.sifang.prefix]
+];
+const controls=new Map(), formRules=new Map(), edits=new Map();
+const dateFormat=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'});
+const dayMs=86400000;
+const maxBatchDays=100;
+const today=dateFormat.format(new Date());
+let mode='create', imported=null, filename='', index=0, dialog=null, route=null, working=false, loadVersion=0;
+let randomLocation=false;
+let customLocation=null, routeLoadVersion=0;
+let serialCounter=Math.floor(Math.random()*4000000000)+1;
+const locationPicker=$('runLocation');
+const availableLocations=()=>customLocation ? [...Object.values(LOCATIONS),customLocation] : Object.values(LOCATIONS);
+const selectedLocation=()=>locationPicker.value==='custom' ? customLocation : LOCATIONS[locationPicker.value];
+for (const [id,location] of Object.entries(LOCATIONS)) {
+  locationPicker.append(el('option',{value:id},location.campus+' · '+location.name));
+}
+locationPicker.append(el('option',{value:'custom'},'自定义路线'));
+function setStatus(id,text='',kind='') {
+  const status=$(id); status.textContent=text;status.className='status '+kind;
+}
+function paceText(seconds) {
+  const value=Math.round(seconds);
+  return String(Math.floor(value/60)).padStart(2,'0')+':'+String(value%60).padStart(2,'0');
+}
+function formatDuration(seconds) {
+  const h=Math.floor(seconds/3600), m=Math.floor(seconds/60)%60, s=seconds%60;
+  return h ? h+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0') : m+':'+String(s).padStart(2,'0');
+}
+function dateText(epoch) { return new Date(epoch+28800000).toISOString().slice(0,19); }
+function parseControl(spec,text) {
+  const [,label,type,, ,min,max,step]=spec;
+  if (type==='text') {
+    const value=text.trim();
+    if (!value || /[<>:"/\\|?*\u0000-\u001F]/.test(value) || value.endsWith('.') || encoder.encode(value).length>150) throw new Error(label+'应为 1 至 150 个 UTF-8 字节，且不能包含文件名保留字符。');
+    return value;
+  }
+  if (type==='time') {
+    const clock=/^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/.exec(text);
+    if (!clock) throw new Error('请填写有效的开跑时刻。');
+    return Number(clock[1])*3600+Number(clock[2])*60+Number(clock[3] ?? 0);
+  }
+  const match = type==='pace' ? /^(\d{1,2}):([0-5]\d)$/.exec(text) : null;
+  const value = type==='pace' ? (match ? Number(match[1])*60+Number(match[2]) : NaN) : text.trim()==='' ? NaN : Number(text);
+  if (!Number.isFinite(value) || value<min || value>max || Math.abs(value/step-Math.round(value/step))>1e-7) {
+    const limits=type==='pace' ? paceText(min)+' 至 '+paceText(max)+'（分:秒）' : min+' 至 '+max;
+    throw new Error(label+'需填写 '+limits+(type==='number' ? '，步长 '+step : '')+'。');
+  }
+  return value;
+}
+function makeControl(spec) {
+  const [id,label,type,unit,value,min,max,step]=spec;
+  const field=el('div',{class:id==='runTime' || id==='prefix' ? 'field wide' : 'field'});
+  const heading=el('div',{class:'label-line'});
+  heading.append(el('label',{for:id},label),el('span',{class:'unit'},unit));
+  const input=el('input',{id,type:type==='pace'?'text':type,autocomplete:'off'});
+  if (type==='number') Object.entries({min,max,step}).forEach(([k,v])=>input.setAttribute(k,v));
+  if (type==='time') input.step=1;
+  if (type==='pace') { input.placeholder='06:00';input.className='mono'; }
+  input.value=value;
+  const range=button('','range');
+  range.append(el('span',{class:'dice','aria-hidden':'true'},'⚄'),'范围');
+  range.setAttribute('aria-label',label+'随机范围');
+  range.setAttribute('aria-pressed','false');
+  range.onclick=()=>openFormRule(spec);
+  const line=el('div',{class:'control'});
+  const timeRange=id==='runTime' ? el('output',{class:'input time-range',hidden:'','aria-label':'每日开跑时间范围'}) : null;
+  line.append(input);
+  if (timeRange) line.append(timeRange);
+  line.append(range);
+  const summary=el('div',{class:'note',hidden:''});
+  input.oninput=()=>{setStatus('exportStatus');refreshStats();};
+  field.append(heading,line,summary);
+  controls.set(id,{input,range,summary,timeRange});
+  $(id==='prefix'?'exportFields':id==='runTime'?'scheduleFields':'createFields').append(field);
+}
+inputSpecs.forEach(makeControl);
+$('firstDate').value=$('lastDate').value=today;
+let previousFirstDate=today;
+$('firstDate').oninput=()=>{
+  if ($('lastDate').value===previousFirstDate && $('firstDate').value) $('lastDate').value=$('firstDate').value;
+  if ($('firstDate').value) previousFirstDate=$('firstDate').value;
+  showBatchCount();
+};
+$('lastDate').oninput=showBatchCount;
+function parseDay(id) {
+  const input=$(id).value;
+  const midnight=Date.parse(input+'T00:00:00+08:00');
+  if (!input || !Number.isFinite(midnight) || dateText(midnight).slice(0,10)!==input) {
+    throw new Error(id==='firstDate'?'请填写有效的开始日期。':'请填写有效的结束日期。');
+  }
+  return midnight;
+}
+function batchDays() {
+  const start=parseDay('firstDate'), end=parseDay('lastDate');
+  if (end<start) throw new Error('结束日期须为开始日期当天或之后。');
+  const count=(end-start)/dayMs+1;
+  if (count>maxBatchDays) throw new Error('日期区间一次最多 '+maxBatchDays+' 天。');
+  return {start,count};
+}
+function showBatchCount() {
+  const label=$('batchCount');
+  setStatus('exportStatus');
+  try {
+    const {count}=batchDays();
+    label.textContent=count+' 天 · ZIP 包含 '+count+' 份 FIT';
+    label.className='hint';
+  } catch(error) {
+    label.textContent=error.message;
+    label.className='status error';
+  }
+}
+function startAt(day,seconds) {
+  const start=day+seconds*1000;
+  const fitSeconds=(start-FIT_EPOCH)/1000;
+  if (fitSeconds<0x10000000 || fitSeconds>0xfffffffe-100*1800-28800) throw new Error('开跑日期超出 FIT 支持范围。');
+  return start;
+}
+showBatchCount();
+setInitialTrackRange('startOffset',-5,5);
+setInitialTrackRange('laneOffset',-1.2,1.2);
+function setInitialTrackRange(id,min,max) {
+  formRules.set(id,numericRule(min,max,.1,String(min),String(max)));
+  updateFormRule(id);
+}
+function numericRule(min,max,increment,low,high) {
+  const lower=Math.round(min/increment), upper=Math.round(max/increment);
+  return {
+    low,high,
+    summary:low.replace('T',' ')+' ～ '+high.replace('T',' '),
+    middle:(lower+upper)*increment/2,
+    lower,upper,increment,
+    sample:()=>Number((randomInt(lower,upper)*increment).toPrecision(15))
+  };
+}
+function updateFormRule(id) {
+  const control=controls.get(id), rule=formRules.get(id);
+  control.input.readOnly=Boolean(rule);
+  control.range.setAttribute('aria-pressed',String(Boolean(rule)));
+  if (control.timeRange) {
+    control.input.hidden=Boolean(rule);
+    control.timeRange.hidden=!rule;
+    control.timeRange.textContent=rule?.summary ?? '';
+  } else {
+    control.summary.hidden=!rule;
+    control.summary.textContent=rule?.summary ?? '';
+  }
+}
+function makeLabeled(id,label,type,value) {
+  const wrap=el('div');
+  const input=el(type==='textarea'?'textarea':'input',{id,class:'dialog-value',autocomplete:'off'});
+  if (type!=='textarea') input.type=type;
+  if (type==='time') input.step=1;
+  input.value=value ?? '';
+  wrap.append(el('label',{for:id},label),input);
+  return [wrap,input];
+}
+function openDialog(title,hint,content,onSave,onClear,canClear) {
+  $('dialogTitle').textContent=title;
+  $('dialogHint').textContent=hint;
+  $('dialogFields').replaceChildren(content);
+  $('dialogError').textContent='';
+  $('clearRule').hidden=!canClear;
+  dialog={onSave,onClear};
+  $('ruleDialog').showModal();
+}
+$('ruleForm').onsubmit=event=>{
+  event.preventDefault();
+  try { dialog.onSave();$('ruleDialog').close(); }
+  catch (error) { $('dialogError').textContent=error.message; }
+};
+$('cancelRule').onclick=()=>$('ruleDialog').close();
+$('clearRule').onclick=()=>{dialog.onClear();$('ruleDialog').close();};
+
+function openFormRule(spec) {
+  const [id,label,type,,,,,step]=spec;
+  const current=formRules.get(id), control=controls.get(id);
+  const grid=el('div',{class:'fields'});
+  const isText=type==='text';
+  let save;
+  if (isText) {
+    const [wrap,input]=makeLabeled('choices','可选文件名前缀，每行一个','textarea',current?.source ?? control.input.value);
+    wrap.className='wide';
+    grid.append(wrap);
+    save=()=>{
+      const options=input.value.split(/\r?\n/).filter(line=>line.trim()).map(line=>parseControl(spec,line));
+      if (!options.length) throw new Error('请至少填写一个候选值。');
+      return {source:input.value,summary:options.length+' 个候选值',sample:()=>options[randomInt(0,options.length-1)]};
+    };
+  } else {
+    const isTime=type==='time';
+    const [lowWrap,low]=makeLabeled('rangeLow',isTime?'最早开跑':'最小值',isTime?'time':'text',current?.low ?? control.input.value);
+    const [highWrap,high]=makeLabeled('rangeHigh',isTime?'最晚开跑':'最大值',isTime?'time':'text',current?.high ?? control.input.value);
+    grid.append(lowWrap,highWrap);
+    save=()=>{
+      const min=parseControl(spec,low.value), max=parseControl(spec,high.value);
+      if (min>max) throw new Error(isTime?'最晚开跑须在同一天且不早于最早开跑。':'最小值不能大于最大值。');
+      return numericRule(min,max,step,low.value,high.value);
+    };
+  }
+  const update=()=>{
+    updateFormRule(id);
+    setStatus('exportStatus');
+    refreshStats();
+  };
+  const descriptions={
+    runTime:'在每天的这个时段独立抽取开跑时刻。',
+    startOffset:'沿跑步方向为正，沿反方向为负。开放路线以端点为限。',
+    laneOffset:'沿路线行进方向，向左偏移为正，向右偏移为负。'
+  };
+  openDialog(label+' · 随机范围',descriptions[id] ?? '生成文件时独立抽取。',grid,()=>{
+    formRules.set(id,save());update();
+  },()=>{formRules.delete(id);update();},Boolean(current));
+}
+function formValue(id,preview=false) {
+  const rule=formRules.get(id);
+  if (rule) return preview ? rule.middle : rule.sample();
+  return parseControl(inputSpecs.find(spec=>spec[0]===id),controls.get(id).input.value);
+}
+function refreshStats() {
+  if (mode!=='create') return;
+  try {
+    const distance=formValue('distance',true), pace=formValue('pace',true);
+    $('distanceStat').textContent=distance.toFixed(2);
+    $('paceStat').textContent=paceText(pace);
+    $('timeStat').textContent=formatDuration(Math.round(distance*pace));
+  } catch {
+    ['distanceStat','paceStat','timeStat'].forEach(id=>$(id).textContent='—');
+  }
+}
+
+function switchMode(value) {
+  mode=value;
+  $('createTab').setAttribute('aria-selected',String(mode==='create'));
+  $('importTab').setAttribute('aria-selected',String(mode==='import'));
+  $('createPanel').hidden=mode!=='create';
+  $('importPanel').hidden=mode!=='import';
+  $('stats').hidden=mode!=='create';
+  $('openGenerated').hidden=mode!=='create';
+  $('scheduleHint').textContent=mode==='import'
+    ? '批量导出会把活动时间整体移到每天的开跑时刻。单个 FIT 使用编辑器中的时间。'
+    : '单个 FIT 使用开始日期的开跑时刻。';
+  $('single').disabled=$('batch').disabled=working || (mode==='import' && !imported);
+  setStatus('exportStatus');
+  refreshStats();
+  refreshLocation();
+}
+function refreshLocation() {
+  const location=selectedLocation();
+  const original=mode==='import' && imported && !route;
+  $('mapLabel').textContent=original ? 'GPS 预览' : route && mode==='import' ? '已套用路线' : '路线预览';
+  $('mapTitle').textContent=original ? '导入活动' : location?.name ?? '自定义路线';
+  const customDetail=location?.closed ? '闭环路线' : '开放路线';
+  $('mapDetail').textContent=original ? filename : !location ? '导入 GPS 路线后即可生成' : location.custom ? customDetail : '青岛科技大学 · '+location.campus;
+  $('mapCoords').hidden=Boolean(original || !location);
+  if (location) {
+    const [lat,lon]=location.center;
+    const coordinate=(value,positive,negative)=>Math.abs(value).toFixed(5)+'° '+(value<0?negative:positive);
+    $('mapCoords').replaceChildren(coordinate(lat,'N','S'),el('br'),coordinate(lon,'E','W'));
+  }
+  $('map').setAttribute('aria-label',original ? '导入活动 GPS 地图' : (location?.name ?? '自定义路线')+'地图');
+  $('trackSource').hidden=$('trackSeparator').hidden=!location?.source;
+  if (location?.source) $('trackSource').href=location.source;
+  $('satelliteSource').hidden=$('satelliteSeparator').hidden=!location?.approximate;
+  $('locationNote').hidden=!randomLocation;
+  $('locationNote').textContent=original
+    ? '套用路线后，每份文件从可用地点中随机选择。'
+    : '每份文件从可用地点中随机选择，预览显示下拉框中的路线。';
+  $('customRouteTools').hidden=locationPicker.value!=='custom';
+  $('shareRoute').disabled=!customLocation;
+  $('customRouteHint').textContent=customLocation
+    ? (customLocation.length/1000).toFixed(2)+' km · '+(customLocation.closed?'闭环路线按圈重复。':'超出路线长度时沿原路折返。')
+    : '支持 FIT、GPX、GeoJSON 和分享路线 JSON。';
+  routeButton.disabled=!location || !imported?.groups.get(20)?.some(row=>row.fields.some(f=>f.key==='0') && row.fields.some(f=>f.key==='1'));
+  updateRouteButton();
+  drawMap();
+}
+function updateRouteButton() {
+  const kind=locationPicker.value==='custom'?'自定义路线':'操场跑道';
+  routeButton.textContent=(route?'撤销':'套用')+kind;
+}
+function locationChanged() {
+  const prefix=controls.get('prefix').input;
+  if (mode==='create' && !formRules.has('prefix') && (prefix.value==='自定义跑步' || Object.values(LOCATIONS).some(location=>location.prefix===prefix.value))) {
+    prefix.value=selectedLocation()?.prefix ?? '自定义跑步';
+  }
+  if (route) {
+    route=selectedLocation() ? routeForModel(imported) : null;
+    if (mode==='import') renderImport();
+  }
+  setStatus('exportStatus');
+  refreshLocation();
+}
+locationPicker.onchange=locationChanged;
+$('chooseRoute').onclick=()=>$('routeFile').click();
+$('routeFile').onchange=async()=>{
+  const file=$('routeFile').files[0];
+  $('routeFile').value='';
+  if (!file) return;
+  const version=++routeLoadVersion;
+  setStatus('customRouteStatus','正在读取路线…');
+  try {
+    const location=await readCustomRoute(file);
+    if (version!==routeLoadVersion) return;
+    customLocation=location;
+    locationChanged();
+    const extra=location.segmentCount>1 ? ' · 已选用最长的连续路线段' : '';
+    setStatus('customRouteStatus','已导入 '+location.name+extra,'success');
+  } catch(error) {
+    if (version===routeLoadVersion) setStatus('customRouteStatus',error.message,'error');
+  }
+};
+$('shareRoute').onclick=()=>{
+  if (!customLocation) return;
+  const {name,track,closed}=customLocation;
+  const data={format:'fit-workshop-route',version:1,name,closed,points:track};
+  download(name+'.fit-route.json',JSON.stringify(data),'application/json');
+  setStatus('customRouteStatus','已导出路线文件，其他人可在「自定义路线」中导入。','success');
+};
+$('locationRange').onclick=()=>{
+  randomLocation=!randomLocation;
+  $('locationRange').setAttribute('aria-pressed',String(randomLocation));
+  setStatus('exportStatus');
+  refreshLocation();
+};
+$('createTab').onclick=()=>switchMode('create');
+$('importTab').onclick=()=>switchMode('import');
+$('chooseFile').onclick=$('replaceFile').onclick=()=>$('fileInput').click();
+$('fileInput').onchange=()=>{
+  const file=$('fileInput').files[0];
+  $('fileInput').value='';
+  if (file) loadFile(file);
+};
+for (const eventName of ['dragover','dragleave','drop']) {
+  $('importPanel').addEventListener(eventName,event=>{
+    event.preventDefault();
+    $('dropArea').classList.toggle('active',eventName==='dragover');
+    if (eventName==='drop' && event.dataTransfer.files[0]) loadFile(event.dataTransfer.files[0]);
+  });
+}
+async function loadFile(file) {
+  const version=++loadVersion;
+  setStatus('loadStatus','正在读取 '+file.name+'…');
+  try {
+    const ready=new Uint8Array(await file.arrayBuffer());
+    if (version===loadVersion) installImport(ready,file.name);
+  } catch (error) { if (version===loadVersion) setStatus('loadStatus',error.message,'error'); }
+}
+const routeButton=button('套用操场跑道');
+$('resetEdits').before(routeButton);
+function installImport(bytes,name) {
+  const model=parseFit(bytes);
+  imported=model;filename=name;index=0;route=null;edits.clear();
+  $('dropArea').hidden=true;
+  $('importEditor').hidden=false;
+  $('group').replaceChildren();
+  const entries=[...model.groups].sort(([a],[b])=>(a===20?-1:a)-(b===20?-1:b));
+  for (const [id,rows] of entries) {
+    $('group').append(el('option',{value:id},(MESSAGE_NAMES[id] ?? '消息 '+id)+' · '+rows.length+' 条'));
+  }
+  const filePrefix=name.replace(/\.fit$/i,'').replace(/[<>:"/\\|?*\u0000-\u001F]/g,'_').slice(0,35);
+  if (!formRules.has('prefix')) controls.get('prefix').input.value=(filePrefix||'FIT')+'-编辑';
+  setStatus('loadStatus');
+  renderImport();
+  switchMode('import');
+}
+const currentRows=()=>imported.groups.get(Number($('group').value));
+$('group').onchange=()=>{index=0;renderImport();};
+$('prevRow').onclick=()=>{index--;renderImport();};
+$('nextRow').onclick=()=>{index++;renderImport();};
+$('rowNumber').onchange=()=>{
+  const requested=Math.round(Number($('rowNumber').value));
+  index=Math.max(0,Math.min(currentRows().length-1,requested-1));
+  renderImport();
+};
+$('resetEdits').onclick=()=>{edits.clear();route=null;renderImport();switchMode('import');};
+function fieldOptions(row,field,create=false) {
+  if (!edits.has(row.global) && create) edits.set(row.global,new Map());
+  const group=edits.get(row.global);
+  if (!group?.has(field.key) && create) group.set(field.key,{rows:new Map(),all:null});
+  return group?.get(field.key);
+}
+function ruleFor(row,field) {
+  const options=fieldOptions(row,field);
+  return options?.rows.get(row.id) ?? options?.all;
+}
+function refreshEditCount() {
+  const changes=[...edits.values()].reduce((sum, group)=>sum+[...group.values()].reduce((n,opt)=>n+opt.rows.size+Number(Boolean(opt.all)),0),0);
+  $('fileLabel').textContent=filename+' · '+imported.rowCount.toLocaleString()+' 条记录'+(changes?' · '+changes+' 项编辑':'');
+  $('resetEdits').disabled=!(changes||route);
+}
+function renderImport() {
+  const rows=currentRows();
+  const row=rows[index];
+  $('rowNumber').value=index+1;$('rowNumber').max=rows.length;
+  $('prevRow').disabled=index===0;$('nextRow').disabled=index===rows.length-1;
+  refreshEditCount();
+  updateRouteButton();
+  const fields=$('importFields');
+  fields.replaceChildren();
+  for (const [n,field] of row.fields.entries()) {
+    if (!field.size) continue;
+    const [label,,,unit]=metadata(row,field);
+    const wrap=el('div',{class:'field'});
+    const heading=el('div',{class:'label-line'});
+    const id='importValue'+n;
+    heading.append(el('label',{for:id},label),el('span',{class:'unit'},(unit?unit+' · ':'')+'#'+field.key));
+    const line=el('div',{class:'control'});
+    const source=route?.get(row.id)?.get(field.key);
+    const actual=source ? displayValues(row,{...field,raw:fieldBytes(field,source,row.little)}) : displayValues(row,field);
+    const rule=ruleFor(row,field);
+    const input=el('input',{id,class:'mono',type:'text',autocomplete:'off',placeholder:'空值'});
+    input.value=rule?.fixed ?? actual;
+    if (rule?.kind==='range') input.readOnly=true;
+    const range=button('范围','range');
+    range.setAttribute('aria-label',label+'随机范围');
+    range.setAttribute('aria-pressed',String(rule?.kind==='range'));
+    range.onclick=()=>openImportRule(row,field,'range',actual);
+    const apply=button('应用','range');
+    apply.setAttribute('aria-label',label+'批量应用');
+    apply.onclick=()=>openImportRule(row,field,'fixed',input.value);
+    const indicator=el('p',{class:'note'},rule?.summary ?? '');
+    indicator.hidden=!rule;
+    input.onchange=()=>{
+      try {
+        saveImportRule(row,field,'fixed','one',{value:input.value});
+        input.setCustomValidity('');
+        setStatus('loadStatus');
+        indicator.textContent=ruleFor(row,field).summary;
+        indicator.hidden=false;
+        refreshEditCount();
+        drawMap();
+      } catch(error) {
+        input.setCustomValidity(error.message);
+        setStatus('loadStatus',label+'：'+error.message,'error');
+      }
+    };
+    line.append(input,range,apply);
+    wrap.append(heading,line);
+    wrap.append(indicator);
+    fields.append(wrap);
+  }
+}
+function findTargets(row,field,scope) {
+  if (scope==='one') return [[row,field]];
+  const types=new Map();
+  for (const item of currentRows()) {
+    const match=item.fields.find(candidate=>candidate.key===field.key && candidate.size);
+    if (!match) continue;
+    const signature=[match.size,match.base,item.little,...metadata(item,match)].join('|');
+    if (!types.has(signature)) types.set(signature,[item,match]);
+  }
+  return [...types.values()];
+}
+function saveImportRule(row,field,kind,scope,source) {
+  const targets=findTargets(row,field,scope);
+  const type=typeIndex(field), isString=type===7;
+  const prefix=scope==='all'?'同类记录 · ':'当前记录 · ';
+  let rule={kind,source};
+  if (kind==='fixed') {
+    targets.forEach(([r,f])=>fieldBytes(f,physicalValues(r,f,source.value),r.little));
+    rule={...rule,fixed:source.value,summary:prefix+'固定值',sample:(r,f)=>physicalValues(r,f,source.value)};
+  } else if (isString) {
+    const choices=source.choices.split(/\r?\n/);
+    if (!source.choices) throw new Error('请填写候选文本。');
+    for (const [r,f] of targets) {
+      if (typeIndex(f)!==7) throw new Error('同类记录中存在不同的字段格式，请按单条设置。');
+      choices.forEach(choice=>fieldBytes(f,[choice],r.little));
+    }
+    rule={...rule,summary:prefix+choices.length+' 个候选值',sample:()=>[choices[randomInt(0,choices.length-1)]]};
+  } else {
+    const bounds=(r,f)=>{
+      const min=physicalValues(r,f,source.low),max=physicalValues(r,f,source.high);
+      if (typeIndex(f)===7 || min.length!==max.length || min.some((v,i)=>v===null||max[i]===null||v>max[i])) throw new Error('请填写完整的上下限，每个最小值不能超过对应最大值。');
+      return [min,max];
+    };
+    for (const [r,f] of targets) for (const limit of bounds(r,f)) fieldBytes(f,limit,r.little);
+    rule={...rule,summary:prefix+source.low+' ～ '+source.high,
+      sample:(r,f)=>{
+        const [min,max]=bounds(r,f), base=typeIndex(f);
+        return min.map((v,i)=>{
+          if (base!==8 && base!==9) return randomInt(v,max[i]);
+          const fraction=Math.random();
+          return v*(1-fraction)+max[i]*fraction;
+        });
+      }};
+  }
+  const options=fieldOptions(row,field,true);
+  if (scope==='all') { options.all=rule;options.rows.clear(); }
+  else options.rows.set(row.id,rule);
+}
+function openImportRule(row,field,kind,actual) {
+  const [name,,,unit]=metadata(row,field);
+  const options=fieldOptions(row,field);
+  const chosen=options?.rows.get(row.id) ?? options?.all;
+  const grid=el('div',{class:'fields'});
+  let readSource;
+  if (kind==='fixed') {
+    const [wrap,value]=makeLabeled('setValue','固定值','text',chosen?.fixed ?? actual);
+    wrap.className='wide';
+    grid.append(wrap);
+    readSource=()=>({value:value.value});
+  } else if (typeIndex(field)===7) {
+    const [wrap,choices]=makeLabeled('textChoices','候选文本，每行一个','textarea',chosen?.source?.choices ?? actual);
+    wrap.className='wide';
+    grid.append(wrap);
+    readSource=()=>({choices:choices.value});
+  } else {
+    const [lowWrap,low]=makeLabeled('importLow','最小值','text',chosen?.source?.low ?? actual);
+    const [highWrap,high]=makeLabeled('importHigh','最大值','text',chosen?.source?.high ?? actual);
+    grid.append(lowWrap,highWrap);
+    readSource=()=>({low:low.value,high:high.value});
+  }
+  const scope=el('select',{id:'scope',class:'dialog-value'});
+  scope.append(el('option',{value:'one'},'仅当前记录'),el('option',{value:'all'},'同类记录的这个字段'));
+  if (chosen && chosen===options?.all) scope.value='all';
+  const scopeWrap=el('div',{class:'wide'});
+  scopeWrap.append(el('label',{for:'scope'},'应用范围'),scope);
+  grid.append(scopeWrap);
+  const update=()=>{renderImport();drawMap();setStatus('exportStatus');setStatus('loadStatus');};
+  const isNumeric=typeIndex(field)!==7;
+  openDialog(name+(kind==='range'?' · 随机范围':' · 设置固定值'),
+    [unit?'单位 '+unit:'',isNumeric?'数组元素用英文逗号分隔。':'',kind==='range'?'输出时，每条适用记录独立抽取。':''].filter(Boolean).join(' '),grid,
+    ()=>{saveImportRule(row,field,kind,scope.value,readSource());update();},
+    ()=>{
+      if (scope.value==='all') options.all=null;
+      else options.rows.delete(row.id);
+      update();
+    },Boolean(chosen));
+}
+
+function routeForModel(model,trackPoint=makeTrack(0,0,selectedLocation())) {
+  const rows=model.groups.get(20) ?? [];
+  const points=new Map();
+  const coord=(row,latId,lonId,point)=>{
+    const values=points.get(row.id) ?? new Map();
+    for (const [id,position] of [[latId,point[0]],[lonId,point[1]]]) {
+      const field=row.fields.find(f=>f.key===String(id));
+      if (field && field.size===4 && (field.base&31)===5) values.set(field.key,[wireCoord(position)]);
+    }
+    if (values.size) points.set(row.id,values);
+  };
+  let traveled=0, previousDistance=null, previousTime=null;
+  const locations=[];
+  for (const row of rows) {
+    const distance=readRow(row,5), time=readRow(row,253);
+    if (distance!==null && previousDistance!==null && distance>=previousDistance) traveled+=(distance-previousDistance)/100;
+    else if (time!==null && previousTime!==null && time>=previousTime) traveled+=(time-previousTime)*2.7;
+    const point=trackPoint(traveled);
+    coord(row,0,1,point);
+    locations.push({time,point});
+    previousTime=time;previousDistance=distance;
+  }
+  const timed=locations.filter(item=>item.time!==null).sort((a,b)=>a.time-b.time);
+  const around=time=>{
+    if (time===null || !timed.length) return null;
+    let lo=0,hi=timed.length-1;
+    while (lo<hi) {
+      const mid=Math.floor((lo+hi)/2);
+      if (timed[mid].time<time) lo=mid+1;
+      else hi=mid;
+    }
+    return timed[lo].point;
+  };
+  for (const global of [18,19]) {
+    for (const row of model.groups.get(global) ?? []) {
+      const first=around(readRow(row,2)) ?? locations[0]?.point;
+      const last=around(readRow(row,253)) ?? locations.at(-1)?.point;
+      if (!first || !last) continue;
+      coord(row,3,4,first);
+      coord(row,global===18?38:5,global===18?39:6,last);
+      const begin=readRow(row,2),finish=readRow(row,253);
+      const segment=locations.filter(loc=>loc.time!==null && (begin===null||loc.time>=begin) && (finish===null||loc.time<=finish));
+      const bounds=[...segment.map(loc=>loc.point),first,last].reduce(([north,east,south,west],[lat,lon])=>[Math.max(north,lat),Math.max(east,lon),Math.min(south,lat),Math.min(west,lon)],[-90,-180,90,180]);
+      coord(row,global===18?29:27,global===18?30:28,bounds.slice(0,2));
+      coord(row,global===18?31:29,global===18?32:30,bounds.slice(2));
+    }
+  }
+  return points;
+}
+routeButton.onclick=()=>{
+  route=route ? null : routeForModel(imported);
+  renderImport();
+  switchMode('import');
+};
+const canvas=$('map');
+let mapFrame;
+function drawMap() {
+  cancelAnimationFrame(mapFrame);
+  mapFrame=requestAnimationFrame(paintMap);
+}
+function readTrack(imported) {
+  return (imported.groups.get(20) ?? []).map(row=>{
+    return [0,1].map(id=>{
+      const field=row.fields.find(item=>item.key===String(id));
+      if (!field) return null;
+      const rule=ruleFor(row,field);
+      const value=rule?.kind==='fixed' ? rule.sample(row,field)[0] : readRow(row,id);
+      return typeof value==='number' ? value/CIRCLE : null;
+    });
+  }).filter(([lat,lon])=>lat!==null && lon!==null && Math.abs(lat)<=90 && Math.abs(lon)<=180);
+}
+function paintMap() {
+  const {width,height}=canvas.getBoundingClientRect();
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  if (!width || !height) return;
+  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+  const ctx=canvas.getContext('2d');
+  ctx.scale(dpr,dpr);
+  const custom=mode==='import' && imported && !route;
+  const location=selectedLocation();
+  const points=custom?readTrack(imported):location?.track ?? [];
+  const campus=custom
+    ? Object.values(LOCATIONS).find(item=>points.length && points.every(([lat,lon])=>Math.abs(lat-item.center[0])<.003 && Math.abs(lon-item.center[1])<.004))
+    : location?.custom ? null : location;
+  $('mapCredit').hidden=!campus;
+  const line=campus?points:unwrapTrack(points);
+  const focus=campus?campus.track:line;
+  const [north,east,south,west]=focus.reduce(([n,e,s,w],[lat,lon])=>[Math.max(lat,n),Math.max(lon,e),Math.min(lat,s),Math.min(lon,w)],[-90,-Infinity,90,Infinity]);
+  const center=focus.length?[(north+south)/2,(east+west)/2]:location?.center ?? LOCATIONS.sifang.center;
+  const lonMeters=lonMetersAt(center[0]);
+  const pixels=Math.min((height-59)/Math.max((north-south)*111195,70),(width-66)/Math.max((east-west)*lonMeters,70));
+  const point=([lat,lon])=>[width/2+(lon-center[1])*lonMeters*pixels,height/2-(lat-center[0])*111195*pixels];
+  const gradient=ctx.createRadialGradient(width*.55,height*.48,4,width*.5,height*.42,width*.63);
+  gradient.addColorStop(0,'#263730');
+  gradient.addColorStop(1,'#151e1c');
+  ctx.fillStyle=gradient;
+  ctx.fillRect(0,0,width,height);
+  ctx.strokeStyle='#94b1a216';
+  ctx.lineWidth=1;
+  ctx.beginPath();
+  for(let x=15;x<width;x+=27){ctx.moveTo(x,0);ctx.lineTo(x,height);}
+  for(let y=10;y<height;y+=27){ctx.moveTo(0,y);ctx.lineTo(width,y);}
+  ctx.stroke();
+  const draw=(line,color,weight,close=false,fill='')=>{
+    if (!line.length) return;
+    ctx.beginPath();
+    ctx.moveTo(...point(line[0]));
+    for(let i=1;i<line.length;i++)ctx.lineTo(...point(line[i]));
+    if(close)ctx.closePath();
+    if(fill){ctx.fillStyle=fill;ctx.fill();}
+    if(weight){ctx.lineWidth=weight;ctx.strokeStyle=color;ctx.stroke();}
+  };
+  ctx.lineJoin='round';ctx.lineCap='round';
+  if (campus) {
+    campus.woods.forEach(poly=>draw(poly,'',0,true,'#223c31'));
+    campus.roads.forEach(line=>draw(line,'#47544b',5));
+    campus.paths.forEach(line=>draw(line,'#3c4a42',1.3));
+    campus.buildings.forEach(poly=>draw(poly,'#45534a',1,true,'#344039'));
+    campus.courts.forEach(poly=>draw(poly,'#4a6056',1,true,'#2d4038'));
+    draw(campus.track,'#69534d',16,true,'#283c30');
+    draw(campus.track,'#a07763',11,true);
+    draw(campus.track,'#4e4038',8,true);
+    draw(campus.pitch,'#5b7460',1,true,'#344a37');
+    const [a,b,c,d]=campus.pitch;
+    if (a&&b&&c&&d) {
+      const mid=(x,y)=>x.map((v,i)=>(v+y[i])/2);
+      const middle=mid(mid(a,d),mid(b,c));
+      draw([mid(a,d),mid(b,c)],'#657d63',1);
+      ctx.beginPath();ctx.arc(...point(middle),8,0,2*Math.PI);ctx.strokeStyle='#657d63';ctx.stroke();
+    }
+  }
+  if (line.length) {
+    ctx.shadowBlur=12;ctx.shadowColor='#b6ff6d70';
+    draw(line,'#d2f775',3.25);
+    ctx.shadowBlur=0;
+    ctx.beginPath();ctx.arc(...point(line[0]),5.5,0,2*Math.PI);
+    ctx.fillStyle='#d2f775';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#203021';ctx.stroke();
+  } else {
+    ctx.font='14px "Microsoft YaHei",sans-serif';ctx.textAlign='center';ctx.fillStyle='#b9c5b8';
+    ctx.fillText(custom?'这个 FIT 文件没有 GPS 坐标':'导入路线后在这里预览',width/2,height/2);
+  }
+  if (line.length) {
+    const distance=campus ? 25 : 10**Math.floor(Math.log10(70/pixels));
+    const length=distance*pixels, x=17,y=height-18;
+    ctx.strokeStyle='#b3c6b7';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y-4);ctx.lineTo(x,y);ctx.lineTo(x+length,y);ctx.lineTo(x+length,y-4);ctx.stroke();
+    ctx.font='10px Consolas,monospace';ctx.textAlign='left';ctx.fillStyle='#b3c6b7';ctx.fillText(distance>=1000?distance/1000+' km':distance+' m',x,y-7);
+  }
+}
+new ResizeObserver(drawMap).observe(canvas);
+
+function snapshotForm(id) {
+  const rule=formRules.get(id);
+  if (rule) return rule.sample;
+  const value=formValue(id);
+  return ()=>value;
+}
+function trackSource() {
+  const positions=id=>{
+    const rule=formRules.get(id);
+    if (!rule) return [formValue(id)];
+    return Array.from({length:rule.upper-rule.lower+1},(_,i)=>Number(((rule.lower+i)*rule.increment).toPrecision(15)));
+  };
+  const starts=positions('startOffset'), lanes=positions('laneOffset');
+  const locations=randomLocation ? availableLocations() : [selectedLocation()];
+  if (!locations[0]) throw new Error('请先在「自定义路线」中导入一个 GPS 路线文件。');
+  const combinations=starts.length*lanes.length;
+  const total=combinations*locations.length;
+  let remaining=total;
+  const swaps=new Map();
+  return ()=>{
+    if (!remaining) { swaps.clear();remaining=total; }
+    const index=randomInt(0,remaining-1);
+    const chosen=swaps.get(index) ?? index;
+    remaining--;
+    swaps.set(index,swaps.get(remaining) ?? remaining);
+    swaps.delete(remaining);
+    return {
+      location:locations[Math.floor(chosen/combinations)],
+      startOffset:starts[Math.floor(chosen%combinations/lanes.length)],
+      laneOffset:lanes[chosen%lanes.length]
+    };
+  };
+}
+function newActivitySource(getTrack=trackSource()) {
+  const separate=new Set(['runTime','prefix','startOffset','laneOffset']);
+  const samplers=inputSpecs.filter(([id])=>!separate.has(id)).map(([id])=>[id,snapshotForm(id)]);
+  return start=>makeActivity({start,...Object.fromEntries(samplers.map(([id,sample])=>[id,sample()])),...getTrack()},serialCounter++);
+}
+function download(name,bytes,type) {
+  const blob=bytes instanceof Blob ? bytes : new Blob([bytes],{type});
+  const url=URL.createObjectURL(blob);
+  const link=el('a',{href:url,download:name});
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+async function exportFiles(batch) {
+  if (working) return;
+  if (mode==='import' && $('importFields').querySelector('input:invalid')) {
+    $('importFields').querySelector('input:invalid').reportValidity();
+    setStatus('exportStatus','请先修正当前记录中的无效值。','error');
+    return;
+  }
+  working=true;
+  $('single').disabled=$('batch').disabled=$('inspectGenerated').disabled=true;
+  try {
+    const name=snapshotForm('prefix');
+    const exportMode=mode;
+    const model=imported, gps=route;
+    if (exportMode==='import' && !model) throw new Error('请先导入 FIT 文件。');
+    const dateRange=batch ? batchDays() : null;
+    const firstDay=batch ? dateRange.start : exportMode==='create' ? parseDay('firstDate') : null;
+    const sampleTime=batch || exportMode==='create' ? snapshotForm('runTime') : null;
+    const anchor=batch && exportMode==='import' ? activityAnchor(model) : null;
+    const rules=new Map([...edits].map(([id,group])=>[id,new Map([...group].filter(([,opt])=>opt.rows.size || opt.all)
+      .map(([key,opt])=>[key,{all:opt.all,rows:new Map(opt.rows)}]))]).filter(([,group])=>group.size));
+    const getTrack=exportMode==='create' || gps ? trackSource() : null;
+    const getContent=exportMode==='create'?newActivitySource(getTrack):start=>{
+      const offsets=getTrack?.();
+      const sampledRoute=gps ? routeForModel(model,makeTrack(offsets.laneOffset,offsets.startOffset,offsets.location)) : null;
+      const schedule=anchor ? {anchor,target:(start-FIT_EPOCH)/1000} : null;
+      return patchFit(model,rules,sampledRoute,schedule);
+    };
+    if (!batch) {
+      const fileName=name()+'.fit';
+      download(fileName,getContent(sampleTime ? startAt(firstDay,sampleTime()) : null),'application/octet-stream');
+      setStatus('exportStatus','已生成 '+fileName,'success');
+      return;
+    }
+    const {count}=dateRange;
+    const filenamesRandom=formRules.has('prefix');
+    const entries=[];
+    const zipName=controls.get('prefix').input.value;
+    let allocated=0;
+    for (let i=0;i<count;i++) {
+      setStatus('exportStatus','正在生成 '+(i+1)+' / '+count+'…');
+      await new Promise(resolve=>setTimeout(resolve,0));
+      const day=firstDay+i*dayMs;
+      const content=getContent(startAt(day,sampleTime()));
+      allocated+=content.length;
+      if (allocated>512*1024*1024) throw new Error('批量文件总大小超过 512 MB。请减小本次生成数量。');
+      entries.push({content,name:name()+'-'+dateText(day).slice(0,10)+'.fit'});
+    }
+    setStatus('exportStatus','正在压缩 '+count+' 个 FIT 文件…');
+    const archive=await zipFiles(entries);
+    const base=filenamesRandom?'FIT-批量':zipName;
+    download(base+'.zip',archive);
+    setStatus('exportStatus','已生成 ZIP，包含 '+count+' 个 FIT 文件。','success');
+  } catch(error) {setStatus('exportStatus',error.message,'error');}
+  finally {
+    working=false;
+    $('single').disabled=$('batch').disabled=mode==='import'&&!imported;
+    $('inspectGenerated').disabled=false;
+  }
+}
+$('single').onclick=()=>exportFiles(false);
+$('batch').onclick=()=>exportFiles(true);
+$('inspectGenerated').onclick=()=>{
+  try {
+    const source=newActivitySource();
+    installImport(source(startAt(parseDay('firstDate'),formValue('runTime'))),formValue('prefix')+'.fit');
+  } catch(error) {setStatus('exportStatus',error.message,'error');}
+};
+refreshStats();
+refreshLocation();
+
+</script>
+</body>
+</html>
