@@ -1,0 +1,39 @@
+name: Publish FIT Workshop HTML v2026.12.22
+on:
+  push:
+    branches:
+      - codex/release-2026-12-22
+    paths:
+      - .github/workflows/publish-fit-workshop-2026-12-22.yml
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_REPO: R3DFLA/fit-workshop
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: v2026.12.22
+      RELEASE_TARGET: e76aa15858ac62e202d2e29c51bdc316b16d5333
+      HTML_BLOB: 013f4cc6e355fce83323380936fc091bc8d85a12
+    steps:
+      - name: Verify main-branch HTML and publish the first release
+        shell: bash
+        run: |
+          gh api "repos/$GH_REPO/contents/index.html?ref=$RELEASE_TARGET" \
+            -H 'Accept: application/vnd.github.raw+json' > fit-workshop.html
+          test "$(git hash-object fit-workshop.html)" = "$HTML_BLOB"
+          cat > release-notes.md <<'NOTES'
+          下载附件 fit-workshop.html，用浏览器打开即可离线使用。
+
+          - 操场轨迹每圈自然错开，轨迹颜色随配速变化。
+          - 临近终点逐渐减速，末段轨迹转红并轻微弯出跑道。
+          - 终点外偏默认 3 米，可在 0–6 米内设固定值或随机范围。
+
+          [完整更新日志](https://github.com/R3DFLA/fit-workshop/blob/main/CHANGELOG.md)
+          NOTES
+          gh release create "$RELEASE_TAG" fit-workshop.html \
+            --target "$RELEASE_TARGET" --title "FIT 工坊 v2026.12.22" \
+            --notes-file release-notes.md
+          gh release view "$RELEASE_TAG" --json url,isDraft,assets
