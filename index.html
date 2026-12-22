@@ -86,7 +86,7 @@ select { appearance: none; padding-right: 30px; background-image: linear-gradien
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); padding: 16px 0 17px; background: #fcf8f3; }
 .stats div { display: grid; gap: 6px; padding: 0 8px; text-align: center; border-right: 1px solid var(--line); }
 .stats div:last-child { border: 0; }
-.stats strong { font: 600 clamp(23px, 3vw, 32px)/1.05 var(--numbers); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.025em; color: #72482f; }
+.stats strong { font-family: inherit; font-size: clamp(23px, 3vw, 32px); font-weight: 600; line-height: 1.05; font-variant-numeric: tabular-nums; letter-spacing: -.025em; color: #72482f; }
 .stats small { font-size: 11px; color: var(--muted); }
 .actions { margin-top: 16px; }
 .actions button { flex: 1; min-height: 42px; }
