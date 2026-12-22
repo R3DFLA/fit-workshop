@@ -475,7 +475,7 @@ function makeCustomLocation(name,segments,closedOverride) {
     center:[(north+south)/2,wrapLongitude((east+west)/2)]
   };
 }
-function makeTrack(laneOffset=0,startOffset=0,location=LOCATIONS.sifang) {
+function makeTrack(laneOffset=0,startOffset=0,location=LOCATIONS.sifang,finishDistance=0) {
   const closed=location.closed ?? true;
   const original=location.custom ? unwrapTrack(location.track) : location.track;
   const vertices=closed ? original.slice(0,-1) : original;
@@ -511,6 +511,13 @@ function makeTrack(laneOffset=0,startOffset=0,location=LOCATIONS.sifang) {
   const total=lengths.at(-1);
   const start=closed ? startOffset : Math.min(total,Math.max(0,startOffset));
   const cycle=closed ? total : 2*total;
+  const exitLength=closed && !location.custom ? Math.min(22,finishDistance*.1) : 0;
+  const [originLat,originLon]=vertices[0];
+  const winding=exitLength ? vertices.reduce((area,[lat,lon],i)=>{
+    const [nextLat,nextLon]=original[i+1];
+    return area+(lon-originLon)*(nextLat-originLat)-(nextLon-originLon)*(lat-originLat);
+  },0) : 0;
+  const outward=winding>0 ? -1 : 1;
   return distance=>{
     const traveled=((distance+start)%cycle+cycle)%cycle;
     const local=traveled>total ? cycle-traveled : traveled;
@@ -525,7 +532,13 @@ function makeTrack(laneOffset=0,startOffset=0,location=LOCATIONS.sifang) {
     if (closed && !location.custom) {
       // Use cumulative distance so the offset stays continuous across the finish line.
       const phase=2*Math.PI*distance/total;
-      const shift=1.8*Math.sin(phase/1.47)+Math.sin(phase/.78)+.5*Math.sin(phase/.20);
+      let shift=1.8*Math.sin(phase/1.47)+Math.sin(phase/.78)+.5*Math.sin(phase/.20);
+      if (exitLength && distance>finishDistance-exitLength) {
+        const progress=Math.min(1,1-(finishDistance-distance)/exitLength);
+        const eased=progress**2*(3-2*progress);
+        const bend=1+.23*Math.sin(2*Math.PI*progress);
+        shift+=outward*Math.min(6,exitLength*.3)*eased*bend;
+      }
       const [north,east]=offsets[lo-1].map((offset,axis)=>offset+(offsets[lo][axis]-offset)*f);
       lat+=north*shift;
       lon+=east*shift;
@@ -560,7 +573,8 @@ function* activitySamples(distance,duration) {
   };
   let previousTime=0, previousDistance=0;
   while (previousTime<duration) {
-    const elapsed=Math.min(previousTime+sampleInterval,duration);
+    const interval=previousTime>=slowdownStart ? Math.min(sampleInterval,2) : sampleInterval;
+    const elapsed=Math.min(previousTime+interval,duration);
     const traveled=elapsed===duration ? distance : distanceAt(elapsed);
     const speed=Math.round(10*(traveled-previousDistance)/(elapsed-previousTime));
     if (previousTime===0) yield {elapsed:0,traveled:0,speed};
@@ -584,7 +598,7 @@ function makeActivity(config,serial) {
   const session=definition(18,4,[[254,4],[253,6],[0,0],[1,0],[2,6],[3,5],[4,5],[5,0],[6,0],[7,6],[8,6],[9,6],[10,6],[11,4],[14,4],[15,4],[16,2],[17,2],[18,2],[19,2],[25,4],[26,4],[38,5],[39,5]]);
   const activity=definition(34,5,[[253,6],[0,6],[1,4],[2,0],[3,0],[4,0],[5,6]]);
   const parts=[fitDefinition(file),dataMessage(file,[4,255,serial,start]),fitDefinition(event),dataMessage(event,[start,0,0]),fitDefinition(record)];
-  const pointAt=makeTrack(config.laneOffset,config.startOffset,config.location);
+  const pointAt=makeTrack(config.laneOffset,config.startOffset,config.location,distance/100);
   const coord = meters => pointAt(meters).map(wireCoord);
   const alt=Math.round((config.altitude+500)*5);
   let maxSpeed=0;
@@ -1338,8 +1352,8 @@ function previewTrack(location) {
   } catch {
     return null;
   }
-  const pointAt=makeTrack(laneOffset,startOffset,location);
   const centimeters=Math.round(distance*100000);
+  const pointAt=makeTrack(laneOffset,startOffset,location,centimeters/100);
   const duration=Math.max(1,Math.round(distance*pace));
   const samples=[...activitySamples(centimeters,duration)];
   return {
