@@ -14,3 +14,23 @@ FIT 工坊是一款可离线使用的网页工具，内置青岛科技大学四�
 - 按北京时间选择开始和结束日期，每天生成一份 FIT，批量下载 ZIP。每日开跑时间可以设定随机范围。
 
 导入数据和导出文件在本地浏览器内处理。路线地图数据来自 [OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright)。
+
+## 导入 Keep
+
+### 1. 打开运动数据同步
+
+在 Keep 的「我的」页面进入「全部数据」，点「运动数据同步」。
+
+<img src="assets/keep-import/01-sync.jpg" width="300" alt="Keep 我的页面里的运动数据同步入口">
+
+### 2. 进入文件导入
+
+找到「运动数据文件导入」，点右侧的「去上传」。
+
+<img src="assets/keep-import/02-upload.jpg" width="300" alt="运动数据同步页面中的去上传按钮">
+
+### 3. 选择文件
+
+点「选择文件」，上传单个 FIT 或装有多个文件的 ZIP。Keep 完成导入后，可在「数据中心」查看记录。页面提示修改过的文件可能导入失败。
+
+<img src="assets/keep-import/03-select-file.jpg" width="300" alt="Keep 数据文件导入页面的选择文件按钮">
