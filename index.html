@@ -16,6 +16,7 @@ main{padding-top:34px;padding-bottom:42px}.intro{display:flex;align-items:end;ju
 .drop{display:grid;place-items:center;gap:10px;min-height:160px;border:1px dashed #52614f;border-radius:10px;background:var(--input);text-align:center;padding:18px}.drop.active{border-color:var(--accent);background:#273325}.upload-symbol{color:var(--accent);font-size:25px;font-family:var(--mono)}.import-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}.import-tools select{flex:1;min-width:130px}.import-tools button{padding-inline:9px}.page-picker{width:74px}.import-fields .field{border-bottom:1px solid var(--line);padding-bottom:10px}.import-fields .ghost{padding:0 8px;font-size:11px;min-height:39px}.file-label{max-width:100%;overflow-wrap:anywhere;font-size:12px;color:var(--muted);margin-bottom:12px}.file-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.file-tools button{font-size:12px}.spaced{margin-bottom:12px}
 dialog{width:min(460px,calc(100vw - 30px));color:var(--text);background:var(--panel);border:1px solid #485246;border-radius:14px;padding:21px;box-shadow:0 30px 80px #0009}dialog::backdrop{background:#080b09bb}.dialog-value{width:100%;margin-top:6px}.dialog-footer{display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap;margin-top:15px}.dialog-fields{margin-top:15px}.dialog-fields label{font-size:13px}textarea{resize:vertical;min-height:90px}#dialogError{color:var(--warn);font-size:12px;margin-top:8px}
 .time-range{flex:1;color:var(--accent);font-family:var(--mono)}.map-meta>div:first-child{min-width:0;overflow-wrap:anywhere}.coords{flex-shrink:0}
+.pace-legend{position:absolute;right:12px;bottom:23px;display:flex;align-items:center;gap:6px;padding:4px 7px;border-radius:5px;background:#17211edd;color:#eaf0df;font-size:11px}.pace-legend span{width:47px;height:4px;border-radius:2px;background:linear-gradient(90deg,#f0a169,#72e5bb)}
 @media(max-width:950px){.wrap{width:calc(100% - 36px)}.layout{gap:14px;grid-template-columns:minmax(0,1.23fr) minmax(310px,1fr)}.pad{padding:16px}.fields{gap:13px 10px}.dice{display:none}}
 @media(max-width:740px){.layout{grid-template-columns:1fr}.intro{align-items:start;flex-direction:column;gap:16px;margin-bottom:17px}main{padding-top:24px}.map-shell canvas{height:268px}.footer{flex-wrap:wrap}.local{font-size:11px}}
 @media(max-width:390px){.wrap{width:calc(100% - 24px)}.fields{grid-template-columns:1fr}.pad{padding:13px}}
@@ -45,7 +46,7 @@ dialog{width:min(460px,calc(100vw - 30px));color:var(--text);background:var(--pa
         <p class="hint" id="scheduleHint">单个 FIT 使用开始日期的开跑时刻。</p>
       </section>
       <section class="panel pad" id="createPanel" role="tabpanel" aria-labelledby="createTab">
-        <div class="panel-head"><div><h2>跑步参数</h2><p class="hint">每份文件默认微调跑道起点和横向位置。点「范围」可调整随机区间。</p></div></div>
+        <div class="panel-head"><div><h2>跑步参数</h2><p class="hint">操场模拟轨迹每圈略有偏移，途中配速有快有慢。点「范围」可调整随机区间。</p></div></div>
         <div class="fields" id="createFields"></div>
       </section>
       <section class="panel pad" id="importPanel" role="tabpanel" aria-labelledby="importTab" hidden>
@@ -84,7 +85,7 @@ dialog{width:min(460px,calc(100vw - 30px));color:var(--text);background:var(--pa
             <p class="status" id="customRouteStatus" role="status"></p>
           </div>
         </div>
-        <div class="map-shell"><canvas id="map" aria-label="路线地图"></canvas><div id="mapLabel" class="map-top">路线预览</div><div class="compass" aria-hidden="true"><b>↑</b>N</div><a id="mapCredit" class="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap 贡献者</a></div>
+        <div class="map-shell"><canvas id="map" aria-label="路线地图"></canvas><div id="mapLabel" class="map-top">路线预览</div><div class="compass" aria-hidden="true"><b>↑</b>N</div><div id="paceLegend" class="pace-legend" hidden aria-label="配速颜色从慢到快">慢 <span aria-hidden="true"></span> 快</div><a id="mapCredit" class="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap 贡献者</a></div>
         <div class="map-meta"><div><div id="mapTitle" class="place">东山操场</div><p id="mapDetail" class="hint">青岛科技大学 · 四方校区</p></div><div class="coords" id="mapCoords">36.15034° N<br>120.38800° E</div></div>
         <div class="stats" id="stats"><div><strong id="distanceStat">—</strong><small>距离 / km</small></div><div><strong id="paceStat">—</strong><small>配速 / min/km</small></div><div><strong id="timeStat">—</strong><small>预计用时</small></div></div>
       </section>
@@ -486,16 +487,21 @@ function makeTrack(laneOffset=0,startOffset=0,location=LOCATIONS.sifang) {
     const length=Math.hypot(east,north);
     return [-north/length,east/length];
   });
-  const points=vertices.map(([lat,lon],index)=>{
+  const offsets=vertices.map((_,index)=>{
     const previous=closed ? (index+normals.length-1)%normals.length : Math.max(0,index-1);
     const [a,b]=normals[previous];
     const [c,d]=normals[Math.min(index,normals.length-1)];
-    const miter=laneOffset/Math.max(.5,1+a*c+b*d);
-    return [lat+(b+d)*miter/111195,lon+(a+c)*miter/lonMeters];
+    const miter=1/Math.max(.5,1+a*c+b*d);
+    return [(b+d)*miter/111195,(a+c)*miter/lonMeters];
+  });
+  const points=vertices.map(([lat,lon],index)=>{
+    const [north,east]=offsets[index];
+    return [lat+north*laneOffset,lon+east*laneOffset];
   });
   if (closed) {
     const [lat,lon]=points[0];
     points.push([lat,lon+original.at(-1)[1]-original[0][1]]);
+    offsets.push(offsets[0]);
   }
   const lengths=[0];
   for (let i=1;i<points.length;i++) {
@@ -515,7 +521,15 @@ function makeTrack(laneOffset=0,startOffset=0,location=LOCATIONS.sifang) {
       else hi=mid;
     }
     const f=local===total ? 1 : (local-lengths[lo-1])/(lengths[lo]-lengths[lo-1]);
-    const [lat,lon]=points[lo-1].map((point,axis)=>point+(points[lo][axis]-point)*f);
+    let [lat,lon]=points[lo-1].map((point,axis)=>point+(points[lo][axis]-point)*f);
+    if (closed && !location.custom) {
+      // Use cumulative distance so the offset stays continuous across the finish line.
+      const phase=2*Math.PI*distance/total;
+      const shift=1.8*Math.sin(phase/1.47)+Math.sin(phase/.78)+.5*Math.sin(phase/.20);
+      const [north,east]=offsets[lo-1].map((offset,axis)=>offset+(offsets[lo][axis]-offset)*f);
+      lat+=north*shift;
+      lon+=east*shift;
+    }
     return [Math.max(-90,Math.min(90,lat)),wrapLongitude(lon)];
   };
 }
@@ -527,12 +541,32 @@ function definition(global,local,spec) {
 function dataMessage(def,values) {
   return join([Uint8Array.of(def.local),...def.fields.map((field,i)=>fieldBytes(field,[values[i]],true))]);
 }
+function* activitySamples(distance,duration) {
+  // Integrating the speed curve gives zero net distance adjustment at the finish.
+  const distanceAt=elapsed=>{
+    const phase=2*Math.PI*elapsed/duration;
+    const adjustment=-.12*Math.sin(phase)
+      +.08*(Math.sin(3*phase+2)-Math.sin(2))/3
+      +.04*(Math.sin(7*phase+.7)-Math.sin(.7))/7;
+    return Math.round(distance*(elapsed/duration+adjustment/(2*Math.PI)));
+  };
+  let previousTime=0, previousDistance=0;
+  while (previousTime<duration) {
+    const elapsed=Math.min(previousTime+5,duration);
+    const traveled=elapsed===duration ? distance : distanceAt(elapsed);
+    const speed=Math.round(10*(traveled-previousDistance)/(elapsed-previousTime));
+    if (previousTime===0) yield {elapsed:0,traveled:0,speed};
+    yield {elapsed,traveled,speed};
+    previousTime=elapsed;
+    previousDistance=traveled;
+  }
+}
 function makeActivity(config,serial) {
   const start=Math.round((config.start-FIT_EPOCH)/1000);
   const duration=Math.max(1,Math.round(config.distance*config.pace));
   const finish=start+duration;
   const distance=Math.round(config.distance*100000);
-  const speed=Math.round(distance*10/duration);
+  const averageSpeed=Math.round(distance*10/duration);
   const cadence=Math.floor(config.cadence/2);
   const frac=config.cadence%2*64;
   const file=definition(0,0,[[0,0],[1,4],[3,12],[4,6]]);
@@ -542,19 +576,18 @@ function makeActivity(config,serial) {
   const session=definition(18,4,[[254,4],[253,6],[0,0],[1,0],[2,6],[3,5],[4,5],[5,0],[6,0],[7,6],[8,6],[9,6],[10,6],[11,4],[14,4],[15,4],[16,2],[17,2],[18,2],[19,2],[25,4],[26,4],[38,5],[39,5]]);
   const activity=definition(34,5,[[253,6],[0,6],[1,4],[2,0],[3,0],[4,0],[5,6]]);
   const parts=[fitDefinition(file),dataMessage(file,[4,255,serial,start]),fitDefinition(event),dataMessage(event,[start,0,0]),fitDefinition(record)];
-  const trackPoint=makeTrack(config.laneOffset,config.startOffset,config.location);
-  const coord = meters => trackPoint(meters).map(wireCoord);
+  const pointAt=makeTrack(config.laneOffset,config.startOffset,config.location);
+  const coord = meters => pointAt(meters).map(wireCoord);
   const alt=Math.round((config.altitude+500)*5);
-  const pushPoint=elapsed=>{
-    const traveled=Math.round(distance*elapsed/duration);
+  let maxSpeed=0;
+  for (const {elapsed,traveled,speed} of activitySamples(distance,duration)) {
+    maxSpeed=Math.max(maxSpeed,speed);
     parts.push(dataMessage(record,[start+elapsed,...coord(traveled/100),alt,config.hr,cadence,traveled,speed,config.temp,frac,speed,alt]));
-  };
-  for (let i=0;i<duration;i+=5) pushPoint(i);
-  pushPoint(duration);
+  }
   const [a,b]=coord(0), [c,d]=coord(distance/100);
   const cycles=Math.round(config.cadence*duration/120);
   const timings=[duration*1000,duration*1000,distance,cycles,config.calories];
-  const metrics=[speed,speed,config.hr,config.hr,cadence,cadence];
+  const metrics=[averageSpeed,maxSpeed,config.hr,config.hr,cadence,cadence];
   parts.push(dataMessage(event,[finish,0,4]),fitDefinition(lap),dataMessage(lap,[0,finish,9,1,start,a,b,c,d,...timings,...metrics,1]),
     fitDefinition(session),dataMessage(session,[0,finish,8,1,start,a,b,1,0,...timings,...metrics,0,1,c,d]),
     fitDefinition(activity),dataMessage(activity,[finish,duration*1000,1,0,26,1,finish+28800]));
@@ -916,6 +949,7 @@ function refreshStats() {
   } catch {
     ['distanceStat','paceStat','timeStat'].forEach(id=>$(id).textContent='—');
   }
+  drawMap();
 }
 
 function switchMode(value) {
@@ -1218,7 +1252,7 @@ function openImportRule(row,field,kind,actual) {
     },Boolean(chosen));
 }
 
-function routeForModel(model,trackPoint=makeTrack(0,0,selectedLocation())) {
+function routeForModel(model,pointAt=makeTrack(0,0,selectedLocation())) {
   const rows=model.groups.get(20) ?? [];
   const points=new Map();
   const coord=(row,latId,lonId,point)=>{
@@ -1235,7 +1269,7 @@ function routeForModel(model,trackPoint=makeTrack(0,0,selectedLocation())) {
     const distance=readRow(row,5), time=readRow(row,253);
     if (distance!==null && previousDistance!==null && distance>=previousDistance) traveled+=(distance-previousDistance)/100;
     else if (time!==null && previousTime!==null && time>=previousTime) traveled+=(time-previousTime)*2.7;
-    const point=trackPoint(traveled);
+    const point=pointAt(traveled);
     coord(row,0,1,point);
     locations.push({time,point});
     previousTime=time;previousDistance=distance;
@@ -1284,10 +1318,32 @@ function readTrack(imported) {
       const field=row.fields.find(item=>item.key===String(id));
       if (!field) return null;
       const rule=ruleFor(row,field);
-      const value=rule?.kind==='fixed' ? rule.sample(row,field)[0] : readRow(row,id);
+      const value=rule?.kind==='fixed' ? rule.sample(row,field)[0] : route?.get(row.id)?.get(field.key)?.[0] ?? readRow(row,id);
       return typeof value==='number' ? value/CIRCLE : null;
     });
   }).filter(([lat,lon])=>lat!==null && lon!==null && Math.abs(lat)<=90 && Math.abs(lon)<=180);
+}
+function previewTrack(location) {
+  let distance, pace, laneOffset, startOffset;
+  try {
+    [distance,pace,laneOffset,startOffset]=['distance','pace','laneOffset','startOffset'].map(id=>formValue(id,true));
+  } catch {
+    return null;
+  }
+  const pointAt=makeTrack(laneOffset,startOffset,location);
+  const centimeters=Math.round(distance*100000);
+  const duration=Math.max(1,Math.round(distance*pace));
+  const samples=[...activitySamples(centimeters,duration)];
+  return {
+    points:samples.map(({traveled})=>pointAt(traveled/100)),
+    speeds:samples.map(({speed})=>speed),
+    averageSpeed:centimeters*10/duration
+  };
+}
+function paceColor(speed,averageSpeed) {
+  const mix=Math.max(0,Math.min(1,(speed/averageSpeed-.8)/.4));
+  const channels=[240,161,105].map((slow,i)=>Math.round(slow+([114,229,187][i]-slow)*mix));
+  return 'rgb('+channels.join(',')+')';
 }
 function paintMap() {
   const {width,height}=canvas.getBoundingClientRect();
@@ -1298,7 +1354,9 @@ function paintMap() {
   ctx.scale(dpr,dpr);
   const custom=mode==='import' && imported && !route;
   const location=selectedLocation();
-  const points=custom?readTrack(imported):location?.track ?? [];
+  const preview=mode==='create' && location && !location.custom ? previewTrack(location) : null;
+  $('paceLegend').hidden=!preview;
+  const points=mode==='import' && imported ? readTrack(imported) : preview?.points ?? location?.track ?? [];
   const campus=custom
     ? Object.values(LOCATIONS).find(item=>points.length && points.every(([lat,lon])=>Math.abs(lat-item.center[0])<.003 && Math.abs(lon-item.center[1])<.004))
     : location?.custom ? null : location;
@@ -1350,9 +1408,15 @@ function paintMap() {
     }
   }
   if (line.length) {
-    ctx.shadowBlur=12;ctx.shadowColor='#b6ff6d70';
-    draw(line,'#d2f775',3.25);
-    ctx.shadowBlur=0;
+    if (preview) {
+      for (let i=1;i<line.length;i++) {
+        draw([line[i-1],line[i]],paceColor(preview.speeds[i],preview.averageSpeed),1.45);
+      }
+      ctx.beginPath();ctx.arc(...point(line.at(-1)),4,0,2*Math.PI);
+      ctx.fillStyle='#ff9db9';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#203021';ctx.stroke();
+    } else {
+      draw(line,'#d2f775',route ? 1.3 : 3.25);
+    }
     ctx.beginPath();ctx.arc(...point(line[0]),5.5,0,2*Math.PI);
     ctx.fillStyle='#d2f775';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#203021';ctx.stroke();
   } else {
