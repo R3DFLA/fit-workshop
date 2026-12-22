@@ -1,4 +1,4 @@
-name: Publish FIT Workshop HTML v2026.12.22.1
+name: Publish FIT Workshop HTML v2026.12.22.2
 on:
   push:
     branches:
@@ -14,9 +14,9 @@ jobs:
     env:
       GH_REPO: R3DFLA/fit-workshop
       GH_TOKEN: ${{ github.token }}
-      RELEASE_TAG: v2026.12.22.1
-      RELEASE_TARGET: f620538c4e3fcc3a5bead1a04da5e57a6635fae7
-      HTML_BLOB: 0b68a055bcb0daa4a95eb3ae69773a934ca18b39
+      RELEASE_TAG: v2026.12.22.2
+      RELEASE_TARGET: a14acd1295457cef9e1d4765284127f2a4acd455
+      HTML_BLOB: 2c1cee176f2a75726b4fa28bfede9592d2434dc5
     steps:
       - name: Verify main-branch HTML and publish the updated release
         shell: bash
@@ -31,13 +31,12 @@ jobs:
           cat > release-notes.md <<'NOTES'
           下载附件 fit-workshop.html，用浏览器打开即可离线使用。
 
-          - 操场轨迹每圈自然错开，轨迹颜色随配速变化。
-          - 临近终点逐渐减速，末段轨迹转红并轻微弯出跑道。
-          - 终点外偏默认 3 米，可在 0–6 米内设固定值或随机范围。
+          - 新建活动的模拟心率会在起跑时上升，途中随配速小幅波动，末段减速后缓慢回落。
+          - 「平均心率」支持固定值或随机范围。逐点心率、平均值和峰值均写入 FIT。
 
           [完整更新日志](https://github.com/R3DFLA/fit-workshop/blob/main/CHANGELOG.md)
           NOTES
           gh release create "$RELEASE_TAG" fit-workshop.html \
-            --target "$RELEASE_TARGET" --title "FIT 工坊 v2026.12.22.1" \
+            --target "$RELEASE_TARGET" --title "FIT 工坊 v2026.12.22.2" \
             --latest --notes-file release-notes.md
           gh release view "$RELEASE_TAG" --json url,isDraft,assets
