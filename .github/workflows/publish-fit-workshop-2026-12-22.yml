@@ -1,4 +1,4 @@
-name: Publish FIT Workshop HTML v2026.12.22
+name: Publish FIT Workshop HTML v2026.12.22.1
 on:
   push:
     branches:
@@ -14,11 +14,11 @@ jobs:
     env:
       GH_REPO: R3DFLA/fit-workshop
       GH_TOKEN: ${{ github.token }}
-      RELEASE_TAG: v2026.12.22
-      RELEASE_TARGET: e76aa15858ac62e202d2e29c51bdc316b16d5333
-      HTML_BLOB: 013f4cc6e355fce83323380936fc091bc8d85a12
+      RELEASE_TAG: v2026.12.22.1
+      RELEASE_TARGET: f620538c4e3fcc3a5bead1a04da5e57a6635fae7
+      HTML_BLOB: 0b68a055bcb0daa4a95eb3ae69773a934ca18b39
     steps:
-      - name: Verify main-branch HTML and publish the first release
+      - name: Verify main-branch HTML and publish the updated release
         shell: bash
         run: |
           gh api "repos/$GH_REPO/git/blobs/$HTML_BLOB" --jq '.content' \
@@ -38,6 +38,6 @@ jobs:
           [完整更新日志](https://github.com/R3DFLA/fit-workshop/blob/main/CHANGELOG.md)
           NOTES
           gh release create "$RELEASE_TAG" fit-workshop.html \
-            --target "$RELEASE_TARGET" --title "FIT 工坊 v2026.12.22" \
-            --notes-file release-notes.md
+            --target "$RELEASE_TARGET" --title "FIT 工坊 v2026.12.22.1" \
+            --latest --notes-file release-notes.md
           gh release view "$RELEASE_TAG" --json url,isDraft,assets
