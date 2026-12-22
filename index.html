@@ -475,7 +475,7 @@ function makeCustomLocation(name,segments,closedOverride) {
     center:[(north+south)/2,wrapLongitude((east+west)/2)]
   };
 }
-function makeTrack(laneOffset=0,startOffset=0,location=LOCATIONS.sifang,finishDistance=0) {
+function makeTrack(laneOffset=0,startOffset=0,location=LOCATIONS.sifang,finishDistance=0,finishOffset=0) {
   const closed=location.closed ?? true;
   const original=location.custom ? unwrapTrack(location.track) : location.track;
   const vertices=closed ? original.slice(0,-1) : original;
@@ -511,7 +511,9 @@ function makeTrack(laneOffset=0,startOffset=0,location=LOCATIONS.sifang,finishDi
   const total=lengths.at(-1);
   const start=closed ? startOffset : Math.min(total,Math.max(0,startOffset));
   const cycle=closed ? total : 2*total;
-  const exitLength=closed && !location.custom ? Math.min(22,finishDistance*.1) : 0;
+  const exitLength=closed && !location.custom && finishOffset>0
+    ? Math.min(22,Math.max(finishDistance*.1,finishOffset*3.5))
+    : 0;
   const [originLat,originLon]=vertices[0];
   const winding=exitLength ? vertices.reduce((area,[lat,lon],i)=>{
     const [nextLat,nextLon]=original[i+1];
@@ -537,7 +539,7 @@ function makeTrack(laneOffset=0,startOffset=0,location=LOCATIONS.sifang,finishDi
         const progress=Math.min(1,1-(finishDistance-distance)/exitLength);
         const eased=progress**2*(3-2*progress);
         const bend=1+.23*Math.sin(2*Math.PI*progress);
-        shift+=outward*Math.min(6,exitLength*.3)*eased*bend;
+        shift+=outward*finishOffset*eased*bend;
       }
       const [north,east]=offsets[lo-1].map((offset,axis)=>offset+(offsets[lo][axis]-offset)*f);
       lat+=north*shift;
@@ -598,7 +600,7 @@ function makeActivity(config,serial) {
   const session=definition(18,4,[[254,4],[253,6],[0,0],[1,0],[2,6],[3,5],[4,5],[5,0],[6,0],[7,6],[8,6],[9,6],[10,6],[11,4],[14,4],[15,4],[16,2],[17,2],[18,2],[19,2],[25,4],[26,4],[38,5],[39,5]]);
   const activity=definition(34,5,[[253,6],[0,6],[1,4],[2,0],[3,0],[4,0],[5,6]]);
   const parts=[fitDefinition(file),dataMessage(file,[4,255,serial,start]),fitDefinition(event),dataMessage(event,[start,0,0]),fitDefinition(record)];
-  const pointAt=makeTrack(config.laneOffset,config.startOffset,config.location,distance/100);
+  const pointAt=makeTrack(config.laneOffset,config.startOffset,config.location,distance/100,config.finishOffset);
   const coord = meters => pointAt(meters).map(wireCoord);
   const alt=Math.round((config.altitude+500)*5);
   let maxSpeed=0;
@@ -742,6 +744,7 @@ const inputSpecs=[
   ['calories','活动热量','number','kcal',210,0,65534,1],
   ['startOffset','起点偏移','number','m',0,-25,25,.1],
   ['laneOffset','跑道横向偏移','number','m',0,-2,2,.1],
+  ['finishOffset','终点外偏距离','number','m',3,0,6,.1],
   ['prefix','文件名前缀','text','', LOCATIONS.sifang.prefix]
 ];
 const controls=new Map(), formRules=new Map(), edits=new Map();
@@ -950,7 +953,8 @@ function openFormRule(spec) {
   const descriptions={
     runTime:'在每天的这个时段独立抽取开跑时刻。',
     startOffset:'沿跑步方向为正，沿反方向为负。开放路线以端点为限。',
-    laneOffset:'沿路线行进方向，向左偏移为正，向右偏移为负。'
+    laneOffset:'沿路线行进方向，向左偏移为正，向右偏移为负。',
+    finishOffset:'适用于新建的操场活动。0 米关闭终点外偏。设置范围后，每份 FIT 独立抽取，预览使用区间中值。'
   };
   openDialog(label+' · 随机范围',descriptions[id] ?? '生成文件时独立抽取。',grid,()=>{
     formRules.set(id,save());update();
@@ -1346,14 +1350,14 @@ function readTrack(imported) {
   }).filter(([lat,lon])=>lat!==null && lon!==null && Math.abs(lat)<=90 && Math.abs(lon)<=180);
 }
 function previewTrack(location) {
-  let distance, pace, laneOffset, startOffset;
+  let distance, pace, laneOffset, startOffset, finishOffset;
   try {
-    [distance,pace,laneOffset,startOffset]=['distance','pace','laneOffset','startOffset'].map(id=>formValue(id,true));
+    [distance,pace,laneOffset,startOffset,finishOffset]=['distance','pace','laneOffset','startOffset','finishOffset'].map(id=>formValue(id,true));
   } catch {
     return null;
   }
   const centimeters=Math.round(distance*100000);
-  const pointAt=makeTrack(laneOffset,startOffset,location,centimeters/100);
+  const pointAt=makeTrack(laneOffset,startOffset,location,centimeters/100,finishOffset);
   const duration=Math.max(1,Math.round(distance*pace));
   const samples=[...activitySamples(centimeters,duration)];
   return {
