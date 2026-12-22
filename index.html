@@ -16,7 +16,7 @@ main{padding-top:34px;padding-bottom:42px}.intro{display:flex;align-items:end;ju
 .drop{display:grid;place-items:center;gap:10px;min-height:160px;border:1px dashed #52614f;border-radius:10px;background:var(--input);text-align:center;padding:18px}.drop.active{border-color:var(--accent);background:#273325}.upload-symbol{color:var(--accent);font-size:25px;font-family:var(--mono)}.import-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}.import-tools select{flex:1;min-width:130px}.import-tools button{padding-inline:9px}.page-picker{width:74px}.import-fields .field{border-bottom:1px solid var(--line);padding-bottom:10px}.import-fields .ghost{padding:0 8px;font-size:11px;min-height:39px}.file-label{max-width:100%;overflow-wrap:anywhere;font-size:12px;color:var(--muted);margin-bottom:12px}.file-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.file-tools button{font-size:12px}.spaced{margin-bottom:12px}
 dialog{width:min(460px,calc(100vw - 30px));color:var(--text);background:var(--panel);border:1px solid #485246;border-radius:14px;padding:21px;box-shadow:0 30px 80px #0009}dialog::backdrop{background:#080b09bb}.dialog-value{width:100%;margin-top:6px}.dialog-footer{display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap;margin-top:15px}.dialog-fields{margin-top:15px}.dialog-fields label{font-size:13px}textarea{resize:vertical;min-height:90px}#dialogError{color:var(--warn);font-size:12px;margin-top:8px}
 .time-range{flex:1;color:var(--accent);font-family:var(--mono)}.map-meta>div:first-child{min-width:0;overflow-wrap:anywhere}.coords{flex-shrink:0}
-.pace-legend{position:absolute;right:12px;bottom:23px;display:flex;align-items:center;gap:6px;padding:4px 7px;border-radius:5px;background:#17211edd;color:#eaf0df;font-size:11px}.pace-legend span{width:47px;height:4px;border-radius:2px;background:linear-gradient(90deg,#f0a169,#72e5bb)}
+.pace-legend{position:absolute;right:12px;bottom:23px;display:flex;align-items:center;gap:6px;padding:4px 7px;border-radius:5px;background:#17211edd;color:#eaf0df;font-size:11px}.pace-legend span{width:47px;height:4px;border-radius:2px;background:linear-gradient(90deg,#ef5d62,#f0a169 33%,#72e5bb)}
 @media(max-width:950px){.wrap{width:calc(100% - 36px)}.layout{gap:14px;grid-template-columns:minmax(0,1.23fr) minmax(310px,1fr)}.pad{padding:16px}.fields{gap:13px 10px}.dice{display:none}}
 @media(max-width:740px){.layout{grid-template-columns:1fr}.intro{align-items:start;flex-direction:column;gap:16px;margin-bottom:17px}main{padding-top:24px}.map-shell canvas{height:268px}.footer{flex-wrap:wrap}.local{font-size:11px}}
 @media(max-width:390px){.wrap{width:calc(100% - 24px)}.fields{grid-template-columns:1fr}.pad{padding:13px}}
@@ -542,17 +542,25 @@ function dataMessage(def,values) {
   return join([Uint8Array.of(def.local),...def.fields.map((field,i)=>fieldBytes(field,[values[i]],true))]);
 }
 function* activitySamples(distance,duration) {
-  // Integrating the speed curve gives zero net distance adjustment at the finish.
+  const slowdownDuration=Math.min(duration,Math.max(10,Math.min(25,duration*.12)));
+  const slowdownStart=duration-slowdownDuration;
+  const slowdownDepth=.45;
+  const sampleInterval=Math.min(5,Math.max(1,Math.floor(slowdownDuration/4)));
+  // Compensate for the distance lost during the slowdown so the finish stays at the requested distance.
+  const slowdownArea=slowdownDepth*slowdownDuration/3;
   const distanceAt=elapsed=>{
     const phase=2*Math.PI*elapsed/duration;
     const adjustment=-.12*Math.sin(phase)
       +.08*(Math.sin(3*phase+2)-Math.sin(2))/3
       +.04*(Math.sin(7*phase+.7)-Math.sin(.7))/7;
-    return Math.round(distance*(elapsed/duration+adjustment/(2*Math.PI)));
+    const progress=elapsed/duration;
+    const slowdownProgress=Math.max(0,(elapsed-slowdownStart)/slowdownDuration);
+    const finishAdjustment=slowdownArea*(progress-slowdownProgress**3)/duration;
+    return Math.round(distance*(progress+adjustment/(2*Math.PI)+finishAdjustment));
   };
   let previousTime=0, previousDistance=0;
   while (previousTime<duration) {
-    const elapsed=Math.min(previousTime+5,duration);
+    const elapsed=Math.min(previousTime+sampleInterval,duration);
     const traveled=elapsed===duration ? distance : distanceAt(elapsed);
     const speed=Math.round(10*(traveled-previousDistance)/(elapsed-previousTime));
     if (previousTime===0) yield {elapsed:0,traveled:0,speed};
@@ -1341,8 +1349,13 @@ function previewTrack(location) {
   };
 }
 function paceColor(speed,averageSpeed) {
-  const mix=Math.max(0,Math.min(1,(speed/averageSpeed-.8)/.4));
-  const channels=[240,161,105].map((slow,i)=>Math.round(slow+([114,229,187][i]-slow)*mix));
+  const ratio=speed/averageSpeed;
+  const orange=[240,161,105];
+  const [start,end,amount]=ratio<.8
+    ? [[239,93,98],orange,(ratio-.6)/.2]
+    : [orange,[114,229,187],(ratio-.8)/.4];
+  const mix=Math.max(0,Math.min(1,amount));
+  const channels=start.map((value,i)=>Math.round(value+(end[i]-value)*mix));
   return 'rgb('+channels.join(',')+')';
 }
 function paintMap() {
