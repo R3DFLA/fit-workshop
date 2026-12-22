@@ -1,4 +1,4 @@
-name: Publish FIT Workshop HTML v2026.12.23.1
+name: Publish FIT Workshop HTML v2026.12.23.2
 on:
   push:
     branches:
@@ -14,9 +14,9 @@ jobs:
     env:
       GH_REPO: R3DFLA/fit-workshop
       GH_TOKEN: ${{ github.token }}
-      RELEASE_TAG: v2026.12.23.1
-      RELEASE_TARGET: 38ac10bc2fe26068a003929c191ba23ae99af64c
-      HTML_BLOB: 21ed2fcf12705286ab1fe7247c67d5fa250a7206
+      RELEASE_TAG: v2026.12.23.2
+      RELEASE_TARGET: dfeea030703cd98adffec8bf9ff9e185c4d9e055
+      HTML_BLOB: d95b52278a57db6ae30cdaf395ed34a6f7a59baa
     steps:
       - name: Verify main-branch HTML and publish the updated release
         shell: bash
@@ -31,11 +31,11 @@ jobs:
           cat > release-notes.md <<'NOTES'
           下载附件 fit-workshop.html，用浏览器打开即可离线使用。
 
-          - 预览中的距离、配速和用时使用界面的默认字体。
+          - 多圈跑步的后半段会偶尔短暂减速，随后恢复配速。终点前继续逐步放慢。
 
           [完整更新日志](https://github.com/R3DFLA/fit-workshop/blob/main/CHANGELOG.md)
           NOTES
           gh release create "$RELEASE_TAG" fit-workshop.html \
-            --target "$RELEASE_TARGET" --title "FIT 工坊 v2026.12.23.1" \
+            --target "$RELEASE_TARGET" --title "FIT 工坊 v2026.12.23.2" \
             --latest --notes-file release-notes.md
           gh release view "$RELEASE_TAG" --json url,isDraft,assets
