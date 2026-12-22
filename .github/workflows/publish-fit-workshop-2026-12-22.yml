@@ -21,9 +21,13 @@ jobs:
       - name: Verify main-branch HTML and publish the first release
         shell: bash
         run: |
-          gh api "repos/$GH_REPO/contents/index.html?ref=$RELEASE_TARGET" \
-            -H 'Accept: application/vnd.github.raw+json' > fit-workshop.html
-          test "$(git hash-object fit-workshop.html)" = "$HTML_BLOB"
+          gh api "repos/$GH_REPO/git/blobs/$HTML_BLOB" --jq '.content' \
+            | base64 --decode > fit-workshop.html
+          actual_blob="$(git hash-object fit-workshop.html)"
+          if [[ "$actual_blob" != "$HTML_BLOB" ]]; then
+            echo "Release asset hash mismatch: $actual_blob" >&2
+            exit 1
+          fi
           cat > release-notes.md <<'NOTES'
           下载附件 fit-workshop.html，用浏览器打开即可离线使用。
 
