@@ -585,6 +585,36 @@ function* activitySamples(distance,duration) {
     previousDistance=traveled;
   }
 }
+function timeWeightedMean(values,samples) {
+  let area=0;
+  for (let i=1;i<samples.length;i++) {
+    const seconds=samples[i].elapsed-samples[i-1].elapsed;
+    area+=(values[i-1]+values[i])*seconds/2;
+  }
+  return area/samples.at(-1).elapsed;
+}
+function activityHeartRates(samples,targetHeartRate,averageSpeed,serial) {
+  const duration=samples.at(-1).elapsed;
+  const warmupTime=Math.min(50,duration*.22);
+  const responseTime=Math.min(28,duration*.18);
+  const recoveryTime=Math.min(duration,Math.max(10,Math.min(25,duration*.12)));
+  const phase=(serial%360)*Math.PI/180;
+  const amplitude=Math.min(1,duration/75,(targetHeartRate-1)/30,(254-targetHeartRate)/30);
+  let elapsedBefore=0, effort=samples[0].speed/averageSpeed;
+  const offsets=samples.map(({elapsed,speed})=>{
+    const seconds=elapsed-elapsedBefore;
+    elapsedBefore=elapsed;
+    // Heart rate follows effort with a delay, even after the runner slows down.
+    effort+=(speed/averageSpeed-effort)*(1-Math.exp(-seconds/responseTime));
+    const warmup=-21*Math.exp(-elapsed/warmupTime);
+    const drift=3*elapsed/duration;
+    const variation=1.5*Math.sin(elapsed/21+phase)+.65*Math.sin(elapsed/8+phase/2);
+    const recovery=Math.max(0,1-(duration-elapsed)/recoveryTime);
+    return warmup+drift+13*(effort-1)+variation-6*recovery**2;
+  });
+  const baseline=timeWeightedMean(offsets,samples);
+  return offsets.map(offset=>Math.max(1,Math.min(254,Math.round(targetHeartRate+amplitude*(offset-baseline)))));
+}
 function makeActivity(config,serial) {
   const start=Math.round((config.start-FIT_EPOCH)/1000);
   const duration=Math.max(1,Math.round(config.distance*config.pace));
@@ -603,15 +633,19 @@ function makeActivity(config,serial) {
   const pointAt=makeTrack(config.laneOffset,config.startOffset,config.location,distance/100,config.finishOffset);
   const coord = meters => pointAt(meters).map(wireCoord);
   const alt=Math.round((config.altitude+500)*5);
-  let maxSpeed=0;
-  for (const {elapsed,traveled,speed} of activitySamples(distance,duration)) {
+  const samples=[...activitySamples(distance,duration)];
+  const heartRates=activityHeartRates(samples,config.hr,distance*10/duration,serial);
+  let maxSpeed=0, maxHeartRate=0;
+  for (const [i,{elapsed,traveled,speed}] of samples.entries()) {
     maxSpeed=Math.max(maxSpeed,speed);
-    parts.push(dataMessage(record,[start+elapsed,...coord(traveled/100),alt,config.hr,cadence,traveled,speed,config.temp,frac,speed,alt]));
+    maxHeartRate=Math.max(maxHeartRate,heartRates[i]);
+    parts.push(dataMessage(record,[start+elapsed,...coord(traveled/100),alt,heartRates[i],cadence,traveled,speed,config.temp,frac,speed,alt]));
   }
   const [a,b]=coord(0), [c,d]=coord(distance/100);
   const cycles=Math.round(config.cadence*duration/120);
   const timings=[duration*1000,duration*1000,distance,cycles,config.calories];
-  const metrics=[averageSpeed,maxSpeed,config.hr,config.hr,cadence,cadence];
+  const averageHeartRate=Math.round(timeWeightedMean(heartRates,samples));
+  const metrics=[averageSpeed,maxSpeed,averageHeartRate,maxHeartRate,cadence,cadence];
   parts.push(dataMessage(event,[finish,0,4]),fitDefinition(lap),dataMessage(lap,[0,finish,9,1,start,a,b,c,d,...timings,...metrics,1]),
     fitDefinition(session),dataMessage(session,[0,finish,8,1,start,a,b,1,0,...timings,...metrics,0,1,c,d]),
     fitDefinition(activity),dataMessage(activity,[finish,duration*1000,1,0,26,1,finish+28800]));
@@ -737,7 +771,7 @@ const inputSpecs=[
   ['runTime','每日开跑时间','time','北京时间','18:00',0,86399,1],
   ['distance','跑步距离','number','km',3,.05,100,.01],
   ['pace','平均配速','pace','分:秒/km','06:00',120,1800,1],
-  ['hr','心率','number','bpm',148,1,254,1],
+  ['hr','平均心率','number','bpm',148,1,254,1],
   ['cadence','步频','number','步/分钟',166,1,509,1],
   ['altitude','海拔','number','m',29,-500,9000,.2],
   ['temp','温度','number','°C',18,-128,126,1],
@@ -952,6 +986,7 @@ function openFormRule(spec) {
   };
   const descriptions={
     runTime:'在每天的这个时段独立抽取开跑时刻。',
+    hr:'每份 FIT 独立抽取目标平均心率，逐点心率仍随跑程变化。',
     startOffset:'沿跑步方向为正，沿反方向为负。开放路线以端点为限。',
     laneOffset:'沿路线行进方向，向左偏移为正，向右偏移为负。',
     finishOffset:'适用于新建的操场活动。0 米关闭终点外偏。设置范围后，每份 FIT 独立抽取，预览使用区间中值。'
