@@ -1,4 +1,4 @@
-name: Publish FIT Workshop HTML v2026.12.23.5
+name: Publish FIT Workshop HTML v2026.12.23.6
 on:
   push:
     branches:
@@ -14,9 +14,9 @@ jobs:
     env:
       GH_REPO: R3DFLA/fit-workshop
       GH_TOKEN: ${{ github.token }}
-      RELEASE_TAG: v2026.12.23.5
-      RELEASE_TARGET: 166d4d455a45d48ea52419bf25222ba4782f0b88
-      HTML_BLOB: e4137983590ce11a0f787ebe3dda7466a12f32f1
+      RELEASE_TAG: v2026.12.23.6
+      RELEASE_TARGET: eff2a09c78ebff3d1a611f1028c3bd40eef64a95
+      HTML_BLOB: 38f74be24de54785b1a4180024895dddfd59c33b
     steps:
       - name: Verify main-branch HTML and publish the updated release
         shell: bash
@@ -31,12 +31,12 @@ jobs:
           cat > release-notes.md <<'NOTES'
           下载附件 fit-workshop.html，用浏览器打开即可离线使用。
 
-          - 后几圈的减速幅度更小，速度在约 23 秒内平滑下降再恢复。
-          - 终点前逐步放慢，减速过渡更平缓。
+          - 终点前更早开始减速，较长活动提前约 42 秒逐渐放慢。
+          - 减小末段速度降幅，让跑到终点时更平缓。
 
           [完整更新日志](https://github.com/R3DFLA/fit-workshop/blob/main/CHANGELOG.md)
           NOTES
           gh release create "$RELEASE_TAG" fit-workshop.html \
-            --target "$RELEASE_TARGET" --title "FIT 工坊 v2026.12.23.5" \
+            --target "$RELEASE_TARGET" --title "FIT 工坊 v2026.12.23.6" \
             --latest --notes-file release-notes.md
           gh release view "$RELEASE_TAG" --json url,isDraft,assets
