@@ -124,6 +124,22 @@ textarea { resize: vertical; min-height: 90px; }
 .time-range { flex: 1; color: var(--accent-hover); font-family: var(--mono); }
 .pace-legend { position: absolute; right: 12px; bottom: 23px; display: flex; align-items: center; gap: 6px; padding: 4px 7px; border-radius: 5px; background: #fffcf4e8; color: #604638; font-size: 11px; }
 .pace-legend span { width: 47px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #ba4246, #bc7437 33%, #29765d); }
+.map-picker { width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 20px; }
+.map-picker-view { position: relative; margin: 13px 0 8px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #f1e9df; }
+.map-picker-canvas { height: clamp(200px, 43dvh, 400px); }
+.map-picker-crosshair { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); height: 17px; width: 17px; border: 2px solid #70422d; border-radius: 50%; box-shadow: 0 0 0 2px #fffcf5; pointer-events: none; }
+.map-picker-crosshair::after { content: ""; position: absolute; inset: 5px; background: #70422d; border-radius: 50%; }
+.map-picker-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.map-picker-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.map-picker-fields label { display: grid; gap: 5px; color: var(--muted); font-size: 12px; }
+.map-picker-fields input { width: 100%; min-width: 0; }
+.map-picker-angle { display: block; width: 100%; margin: 6px 0 0; padding: 0; min-height: 25px; accent-color: var(--accent); }
+.map-match-list { display: flex; gap: 6px; flex-wrap: wrap; max-height: 105px; overflow: auto; padding: 2px; }
+.map-match-list button { min-height: 31px; font-size: 12px; padding: 4px 8px; text-align: left; }
+.map-course-pin { width: 19px; height: 19px; border: 2px solid white; border-radius: 50%; background: #9e4c36; box-shadow: 0 1px 5px #39271b78; }
+.map-course-pin.is-active { background: #6b3829; box-shadow: 0 0 0 3px #f0cbb2; }
+.map-pin-name { display: none; position: absolute; left: 16px; top: -6px; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px; background: #fffcf4; color: var(--text); font-size: 11px; pointer-events: none; }
+.map-course-pin:hover .map-pin-name, .map-course-pin:focus-visible .map-pin-name, .map-course-pin.is-active .map-pin-name { display: block; }
 @media (max-width: 950px) {
   .wrap { width: calc(100% - 36px); }
   .layout { gap: 14px; grid-template-columns: minmax(0, 1.23fr) minmax(310px, 1fr); }
@@ -198,7 +214,7 @@ textarea { resize: vertical; min-height: 90px; }
       <section class="panel" aria-label="跑道地图">
         <div class="location-control">
           <div class="label-line"><label for="runLocation" class="field-label">跑步地点</label></div>
-          <div class="control"><select id="runLocation"></select><button type="button" id="locationRange" class="range" aria-pressed="false" aria-label="跑步地点随机范围" aria-describedby="locationNote">范围</button></div>
+          <div class="control"><select id="runLocation"></select><button type="button" id="openMapPicker" class="range">地图选点</button><button type="button" id="locationRange" class="range" aria-pressed="false" aria-label="跑步地点随机范围" aria-describedby="locationNote">范围</button></div>
           <p id="locationNote" class="hint" hidden></p>
           <div id="customRouteTools" hidden>
             <input type="file" id="routeFile" accept=".fit,.gpx,.json,.geojson" hidden>
@@ -233,6 +249,35 @@ textarea { resize: vertical; min-height: 90px; }
     <p id="dialogError" role="alert"></p>
     <div class="dialog-footer"><button class="ghost" id="cancelRule" type="button">取消</button><button class="ghost" id="clearRule" type="button">移除设置</button><button class="primary" type="submit">保存</button></div>
   </form>
+</dialog>
+<dialog id="mapPickerDialog" class="map-picker" aria-labelledby="mapPickerTitle">
+  <h2 id="mapPickerTitle">在地图上选操场</h2>
+  <p class="hint">放大到学校附近，把准星移到跑道中央，或点已标出的操场。旋转约 400 米的模板，让长边对齐跑道。</p>
+  <div class="map-picker-view">
+    <div id="mapPickerCanvas" class="map-picker-canvas" aria-label="选点地图"></div>
+    <span id="mapPickerCrosshair" class="map-picker-crosshair" aria-hidden="true" hidden></span>
+  </div>
+  <p id="mapPickerStatus" class="status" role="status"></p>
+  <div class="map-picker-tools">
+    <button id="findTrackPins" type="button" class="secondary">标出当前地图上的操场</button>
+    <button id="pickerOverview" type="button" class="ghost">回到中国全图</button>
+    <button id="gotoEastTrack" type="button" class="ghost">四方东山</button>
+    <button id="gotoSouthTrack" type="button" class="ghost">崂山南苑</button>
+  </div>
+  <p id="mapTrackStatus" class="status" role="status"></p>
+  <div id="mapTrackResults" class="map-match-list" aria-label="附近操场" hidden></div>
+  <div class="map-picker-fields">
+    <label>纬度<input type="number" id="mapPickerLat" step="any" min="-85" max="85"></label>
+    <label>经度<input type="number" id="mapPickerLon" step="any" min="-180" max="180"></label>
+    <label>跑道方向（°）<input type="number" id="mapPickerAngle" min="0" max="359" step="1"></label>
+  </div>
+  <input id="mapPickerAngleSlider" class="map-picker-angle" type="range" min="0" max="359" step="1" value="0" aria-label="旋转跑道模板">
+  <p class="hint">0° 为南北向，90° 为东西向。在线底图需要联网，也可用经纬度定位。</p>
+  <div class="dialog-footer">
+    <button id="mapPickerGo" type="button" class="ghost">定位到输入坐标</button>
+    <button id="closeMapPicker" type="button" class="ghost">取消</button>
+    <button id="applyMapPicker" type="button" class="primary" disabled>使用这个位置</button>
+  </div>
 </dialog>
 <script>
 const LOCATIONS = {"sifang":{"name":"东山操场","campus":"四方校区","prefix":"东山跑步","center":[36.15034,120.388],"source":"https://www.openstreetmap.org/way/1593934252","buildings":[[[36.1514291,120.3871224],[36.1512003,120.3877318],[36.1510234,120.38763],[36.1512523,120.3870206],[36.1514291,120.3871224]],[[36.1510002,120.38667],[36.1506854,120.3874942],[36.1503799,120.3873152],[36.1506949,120.3864911],[36.1510002,120.38667]],[[36.1515417,120.3852256],[36.1514827,120.3854759],[36.151043,120.3853169],[36.1510205,120.3854124],[36.1510407,120.3854197],[36.1509323,120.3858792],[36.1508947,120.3860386],[36.1509238,120.3860492],[36.1508897,120.3861939],[36.1507796,120.3861541],[36.1507841,120.386135],[36.1507569,120.3861251],[36.1507443,120.3861136],[36.1507353,120.3860954],[36.1507332,120.3860762],[36.150791,120.385831],[36.1509814,120.3850231],[36.1515417,120.3852256]],[[36.1496751,120.3870339],[36.1493367,120.3878903],[36.149178,120.3877941],[36.1495164,120.3869377],[36.1496751,120.3870339]],[[36.1483748,120.3860577],[36.1485253,120.3861475],[36.148872,120.3852558],[36.1487217,120.3851661],[36.1483748,120.3860577]],[[36.1484727,120.3862847],[36.1481963,120.3870243],[36.1480442,120.3869371],[36.1483207,120.3861976],[36.1484727,120.3862847]]],"pitch":[[36.1508968,120.3879065],[36.1506335,120.3885906],[36.1497814,120.3880875],[36.1500447,120.3874036],[36.1508968,120.3879065]],"woods":[],"courts":[[[36.1509113,120.3880174],[36.1508181,120.3882587],[36.1508559,120.3882769],[36.150908,120.3882874],[36.1509493,120.3882833],[36.1509113,120.3880174]],[[36.1507123,120.3885456],[36.1509008,120.388415],[36.1508775,120.3883728],[36.1508434,120.3883308],[36.1508025,120.3882997],[36.1507123,120.3885456]],[[36.1511188,120.3883559],[36.1511259,120.3883606],[36.1511394,120.3883694],[36.1511464,120.388374],[36.1511809,120.3882935],[36.1511534,120.3882754],[36.1511188,120.3883559]],[[36.1509901,120.3888845],[36.1509822,120.3888791],[36.1509691,120.3888703],[36.1509623,120.3888657],[36.150931,120.3889367],[36.1509589,120.3889555],[36.1509901,120.3888845]],[[36.1501782,120.3869642],[36.1501191,120.387112],[36.1503446,120.3872505],[36.1504038,120.3871027],[36.1501782,120.3869642]],[[36.1502479,120.3867907],[36.1501887,120.3869385],[36.1504143,120.387077],[36.1504734,120.3869292],[36.1502479,120.3867907]],[[36.1503115,120.38662],[36.1502523,120.3867678],[36.1504779,120.3869063],[36.1505371,120.3867585],[36.1503115,120.38662]],[[36.1503823,120.3864496],[36.1503232,120.3865974],[36.1505487,120.3867359],[36.1506079,120.3865881],[36.1503823,120.3864496]],[[36.1504423,120.3862766],[36.1503832,120.3864244],[36.1506087,120.3865629],[36.1506679,120.3864151],[36.1504423,120.3862766]],[[36.1501895,120.3861265],[36.1501303,120.3862743],[36.1503559,120.3864128],[36.150415,120.386265],[36.1501895,120.3861265]],[[36.1501265,120.3862994],[36.1500673,120.3864472],[36.1502929,120.3865857],[36.150352,120.3864379],[36.1501265,120.3862994]],[[36.15006,120.3864713],[36.1500009,120.3866191],[36.1502264,120.3867576],[36.1502856,120.3866098],[36.15006,120.3864713]],[[36.1499932,120.3866402],[36.149934,120.3867879],[36.1501596,120.3869265],[36.1502187,120.3867786],[36.1499932,120.3866402]],[[36.1499305,120.3868113],[36.1498713,120.3869591],[36.1500969,120.3870976],[36.150156,120.3869498],[36.1499305,120.3868113]]],"roads":[[[36.1528421,120.3902202],[36.1527644,120.3902934],[36.1526579,120.390333],[36.152558,120.3903266],[36.1509602,120.3894156],[36.1498281,120.3887072],[36.148202,120.3877277],[36.1480966,120.3876634],[36.1452468,120.3859245],[36.1450731,120.3858164]],[[36.1450731,120.3858164],[36.1452124,120.3860259],[36.147823,120.3875996],[36.148061,120.3877407],[36.1494427,120.3885599],[36.150679,120.3893548],[36.1525129,120.3904209],[36.1526114,120.3905116],[36.1527191,120.3906722]],[[36.1465356,120.3916802],[36.14736,120.3895511],[36.148061,120.3877407],[36.1480966,120.3876634]],[[36.1490733,120.3836948],[36.1494765,120.3839259],[36.1490225,120.3851934]],[[36.1490225,120.3851934],[36.1502077,120.3858827],[36.1509843,120.3863344]],[[36.1490225,120.3851934],[36.1486122,120.3862575],[36.1482426,120.3872159]],[[36.1486122,120.3862575],[36.1491627,120.3865797],[36.149781,120.3869416]],[[36.1493423,120.3880758],[36.1495747,120.3874869],[36.149781,120.3869416],[36.1502077,120.3858827]],[[36.1488019,120.3875103],[36.1489121,120.3872261],[36.1491627,120.3865797]],[[36.1486079,120.3870472],[36.1489121,120.3872261]]],"paths":[[[36.1495747,120.3874869],[36.1496897,120.3875554]]],"track":[[36.1496897,120.3875554],[36.1496524,120.3876639],[36.1496381,120.3877468],[36.1496382,120.3878526],[36.149659,120.3879595],[36.1496901,120.3880529],[36.1497323,120.3881357],[36.1498014,120.3882147],[36.1505566,120.3886569],[36.1506513,120.3886684],[36.1507427,120.3886617],[36.1508194,120.3886246],[36.1509142,120.3885378],[36.150965,120.3884619],[36.1510098,120.3883632],[36.1510306,120.3882626],[36.1510363,120.3881511],[36.1510198,120.38805],[36.1509868,120.3879542],[36.1509306,120.3878584],[36.1508599,120.3877883],[36.1501458,120.3873613],[36.1500552,120.3873368],[36.1499722,120.3873339],[36.1499052,120.387352],[36.1498095,120.3874069],[36.1497448,120.387467],[36.1496897,120.3875554]]},"laoshan":{"name":"南苑操场","campus":"崂山校区","prefix":"南苑跑步","center":[36.117753,120.47328],"source":"https://www.openstreetmap.org/way/382449317","approximate":true,"buildings":[[[36.1194406,120.4724597],[36.1192375,120.4724407],[36.1192315,120.4722686],[36.1189616,120.4719651],[36.1188975,120.4719515],[36.1188939,120.4717921],[36.1186263,120.4717881],[36.1186189,120.4725461],[36.1186595,120.4725945],[36.118664,120.472671],[36.118692,120.4727033],[36.1187303,120.4727293],[36.1187663,120.4727363],[36.1187947,120.4727271],[36.1188206,120.4727052],[36.1188441,120.4726705],[36.1193047,120.4726742],[36.1193067,120.4727253],[36.1194327,120.4727336],[36.1194406,120.4724597]],[[36.1176326,120.4716286],[36.1176281,120.4724859],[36.1178482,120.4724877],[36.1178528,120.4716303],[36.1176326,120.4716286]],[[36.1175827,120.4719032],[36.1173984,120.4719016],[36.1173951,120.4724559],[36.1175794,120.4724575],[36.1175827,120.4719032]],[[36.1184009,120.4715941],[36.1182014,120.4715848],[36.1181761,120.4724199],[36.1183983,120.4724302],[36.1184238,120.4715884],[36.1184009,120.4715941]],[[36.1181284,120.4715911],[36.1179349,120.4715899],[36.1179325,120.4721539],[36.118126,120.4721552],[36.1181284,120.4715911]],[[36.1192012,120.4740471],[36.1190901,120.4740183],[36.1189142,120.4740023],[36.1188418,120.4740215],[36.1187203,120.4740119],[36.1187152,120.4745528],[36.1188364,120.4745575],[36.1188341,120.474524],[36.1191211,120.474524],[36.1191418,120.4744984],[36.1192012,120.4744984],[36.1192012,120.4743063],[36.1191314,120.4743031],[36.1191263,120.4741399],[36.1192012,120.4741175],[36.1192012,120.4740471]],[[36.1191547,120.4731029],[36.1191547,120.473727],[36.1190461,120.473727],[36.1190539,120.4736598],[36.1188832,120.473663],[36.1188082,120.4737238],[36.1188031,120.4738134],[36.1187022,120.4737942],[36.1187074,120.4731381],[36.1191547,120.4731029]],[[36.1192142,120.4756058],[36.1192193,120.4755034],[36.1191288,120.4755034],[36.1191392,120.4753594],[36.119209,120.4753498],[36.1192142,120.4751449],[36.1191469,120.4750713],[36.1187333,120.4750841],[36.1187358,120.4756122],[36.1192142,120.4756058]],[[36.1165291,120.4747777],[36.1166702,120.4747572],[36.1166635,120.4749893],[36.1168013,120.4749462],[36.1168245,120.4752789],[36.1166519,120.4753159],[36.1166486,120.4751023],[36.1165391,120.4750982],[36.1165291,120.4747777]],[[36.1169423,120.4748455],[36.1170866,120.4748065],[36.1171082,120.4750324],[36.1172194,120.4749852],[36.1172426,120.4753138],[36.1170767,120.4753323],[36.1170883,120.4751844],[36.1169688,120.4751701],[36.1169423,120.4748455]],[[36.1175396,120.4748661],[36.1173837,120.4748722],[36.1173886,120.475166],[36.1175181,120.4751721],[36.1174948,120.4753693],[36.1176807,120.4753837],[36.117684,120.4750961],[36.1175745,120.4751023],[36.1175396,120.4748661]],[[36.117221,120.4742396],[36.1172426,120.4745518],[36.1173505,120.47456],[36.1173472,120.4747223],[36.1175413,120.4747284],[36.117538,120.4745066],[36.1174417,120.4744984],[36.1173969,120.4742149],[36.117221,120.4742396]],[[36.1169506,120.4743176],[36.1160828,120.474482],[36.1160944,120.4746833],[36.1169722,120.4745518],[36.1169506,120.4743176]],[[36.1164233,120.4737391],[36.1164681,120.4742526],[36.1169891,120.4741848],[36.1169609,120.4739424],[36.1168945,120.4739609],[36.1168945,120.4738562],[36.1168132,120.4738541],[36.1167535,120.4736836],[36.1164233,120.4737391]],[[36.1171391,120.4709073],[36.116943,120.4709275],[36.1169656,120.4715922],[36.1171919,120.4715844],[36.1171391,120.4709073]]],"courts":[[[36.118435,120.473876],[36.1184821,120.4738743],[36.1184821,120.4739481],[36.1174433,120.4739686],[36.1174473,120.4738739],[36.118435,120.473876]],[[36.1184644,120.4741541],[36.1184548,120.475125],[36.1178983,120.4751166],[36.1179079,120.4741456],[36.1184644,120.4741541]],[[36.1178929,120.4751926],[36.1178911,120.4755748],[36.1184407,120.4755788],[36.1184424,120.4751965],[36.1178929,120.4751926]],[[36.1181204,120.4722119],[36.1179315,120.4722174],[36.1179359,120.4724533],[36.1181249,120.4724478],[36.1181204,120.4722119]],[[36.1165385,120.4712917],[36.115942,120.4713294],[36.1159477,120.4718839],[36.1165576,120.4718344],[36.1165385,120.4712917]]],"woods":[],"paths":[[[36.1193065,120.4747407],[36.118955,120.4747448]],[[36.1187969,120.4747453],[36.1185892,120.4747493]],[[36.1181435,120.472529],[36.1181388,120.4721922],[36.1178832,120.4721903]]],"roads":[[[36.1175627,120.47118],[36.1175673,120.4713033],[36.1175549,120.4713735],[36.1174497,120.4715905],[36.1166678,120.4729428],[36.1164132,120.4733032],[36.1161184,120.4736182],[36.1148387,120.4747224],[36.1145597,120.475045],[36.1144515,120.4751836],[36.1141847,120.4755396],[36.1137848,120.4762014],[36.1130741,120.4775545],[36.1129977,120.4777043]],[[36.1201333,120.4790971],[36.1201797,120.4790523],[36.1203465,120.4790147],[36.1205132,120.4789711],[36.1207424,120.4788088],[36.1208999,120.4786876],[36.1209462,120.4786019],[36.1211262,120.4783378],[36.1211763,120.4782141],[36.1212921,120.4778077],[36.1214441,120.4774053],[36.1212452,120.4772538],[36.1205355,120.4766802],[36.1204479,120.4766094],[36.1200905,120.4764096],[36.1200518,120.476388],[36.119924,120.4758502],[36.1198474,120.475091],[36.1198254,120.4747938],[36.1198175,120.4746867],[36.1198105,120.4745729],[36.1197753,120.4739963],[36.1197707,120.4739205],[36.1196492,120.473414],[36.1195722,120.4729203],[36.1194998,120.4724756],[36.1192314,120.4721083],[36.1190054,120.4718285],[36.1188311,120.4717177],[36.1184892,120.4716688]],[[36.1184651,120.4725412],[36.1182374,120.4725286],[36.1181435,120.472529],[36.117883,120.4725301],[36.1170647,120.4725689]],[[36.117883,120.4725301],[36.1178832,120.4721903],[36.1178837,120.4715033],[36.1178686,120.4709543],[36.1178669,120.470156],[36.1178657,120.4697881],[36.1178799,120.4688495]],[[36.1184927,120.4715139],[36.1178837,120.4715033]],[[36.1192698,120.4738513],[36.1185825,120.4738384]],[[36.1197452,120.4790936],[36.1192297,120.478863],[36.1190999,120.4787672],[36.1188525,120.4784788],[36.1187022,120.4782309],[36.1186344,120.4780741],[36.118596,120.4778966],[36.1185602,120.4777315],[36.1185613,120.4775408],[36.1185655,120.4767783],[36.1185952,120.47604],[36.1185965,120.4756838],[36.1185892,120.4747493],[36.1185825,120.4738384],[36.1185824,120.4732878],[36.1185809,120.4729844],[36.1184651,120.4725412],[36.1184892,120.4722416],[36.1184892,120.4716688],[36.1184927,120.4715139],[36.1184892,120.4714033],[36.1184818,120.4699356],[36.1184803,120.4687941]],[[36.1189517,120.474562],[36.118955,120.4747448],[36.118959,120.4749664],[36.1187969,120.4749664],[36.1187969,120.4747453],[36.1187969,120.474556],[36.1188364,120.4745575],[36.1189517,120.474562]],[[36.1195722,120.4729203],[36.1192532,120.4729485],[36.1187257,120.4729784],[36.1185809,120.4729844]],[[36.1163207,120.4736844],[36.1163987,120.4736012],[36.1164366,120.4735851],[36.1166457,120.4735784],[36.1166826,120.4735945],[36.1169577,120.4738158],[36.116974,120.4738681],[36.1169956,120.4740532],[36.1170379,120.4741095],[36.1170845,120.474135],[36.1171343,120.474198],[36.1172546,120.4750054]],[[36.1158039,120.4695873],[36.1164872,120.470234],[36.1167833,120.4705234],[36.1168375,120.4711284],[36.1168819,120.4716231]],[[36.1131341,120.477599],[36.1138559,120.4762228],[36.1142259,120.4756098],[36.1145071,120.4752329],[36.1146091,120.4751042],[36.1148737,120.4747985],[36.1161708,120.4736826],[36.1164743,120.4733519],[36.1167208,120.472994],[36.1175281,120.4715913],[36.1176217,120.4713971],[36.1176368,120.4713141],[36.1176318,120.4711716]]],"track":[[36.1171364,120.4729762],[36.117113,120.4730127],[36.1170927,120.473052],[36.1170758,120.4730938],[36.1170624,120.4731376],[36.1170528,120.4731829],[36.117047,120.4732292],[36.117045,120.473276],[36.117047,120.4733228],[36.1170528,120.4733691],[36.1170624,120.4734144],[36.1170758,120.4734582],[36.1170927,120.4735],[36.117113,120.4735393],[36.1171364,120.4735758],[36.1171628,120.4736089],[36.1171917,120.4736384],[36.117223,120.473664],[36.1172562,120.4736853],[36.117291,120.4737021],[36.117327,120.4737142],[36.1173638,120.4737215],[36.117401,120.473724],[36.118105,120.473728],[36.118143,120.4737256],[36.1181807,120.4737183],[36.1182175,120.4737063],[36.1182531,120.4736896],[36.118287,120.4736685],[36.118319,120.4736432],[36.1183486,120.473614],[36.1183755,120.4735811],[36.1183995,120.473545],[36.1184202,120.473506],[36.1184375,120.4734646],[36.1184512,120.4734212],[36.118461,120.4733763],[36.118467,120.4733304],[36.118469,120.473284],[36.118467,120.4732376],[36.118461,120.4731917],[36.1184512,120.4731468],[36.1184375,120.4731034],[36.1184202,120.473062],[36.1183995,120.473023],[36.1183755,120.4729869],[36.1183486,120.472954],[36.118319,120.4729248],[36.118287,120.4728995],[36.1182531,120.4728784],[36.1182175,120.4728617],[36.1181807,120.4728497],[36.118143,120.4728424],[36.118105,120.47284],[36.117401,120.472828],[36.1173638,120.4728305],[36.117327,120.4728378],[36.117291,120.4728499],[36.1172562,120.4728667],[36.117223,120.472888],[36.1171917,120.4729136],[36.1171628,120.4729431],[36.1171364,120.4729762]],"pitch":[[36.118237,120.472904],[36.118237,120.473664],[36.117261,120.473656],[36.117269,120.472896],[36.118237,120.472904]]}};
@@ -602,6 +647,7 @@ function makeCustomLocation(name,segments,closedOverride) {
 }
 function makeTrack(laneOffset=0,startOffset=0,location=LOCATIONS.sifang,finishDistance=0,finishOffset=0) {
   const closed=location.closed ?? true;
+  const adjustableTrack=!location.custom || location.placed;
   const original=location.custom ? unwrapTrack(location.track) : location.track;
   const vertices=closed ? original.slice(0,-1) : original;
   const lonMeters=Math.max(lonMetersAt(location.center[0]),1);
@@ -636,7 +682,7 @@ function makeTrack(laneOffset=0,startOffset=0,location=LOCATIONS.sifang,finishDi
   const total=lengths.at(-1);
   const start=closed ? startOffset : Math.min(total,Math.max(0,startOffset));
   const cycle=closed ? total : 2*total;
-  const exitLength=closed && !location.custom && finishOffset>0
+  const exitLength=closed && adjustableTrack && finishOffset>0
     ? Math.min(22,Math.max(finishDistance*.1,finishOffset*3.5))
     : 0;
   const [originLat,originLon]=vertices[0];
@@ -656,7 +702,7 @@ function makeTrack(laneOffset=0,startOffset=0,location=LOCATIONS.sifang,finishDi
     }
     const f=local===total ? 1 : (local-lengths[lo-1])/(lengths[lo]-lengths[lo-1]);
     let [lat,lon]=points[lo-1].map((point,axis)=>point+(points[lo][axis]-point)*f);
-    if (closed && !location.custom) {
+    if (closed && adjustableTrack) {
       // Use cumulative distance so the offset stays continuous across the finish line.
       const phase=2*Math.PI*distance/total;
       let shift=1.8*Math.sin(phase/1.47)+Math.sin(phase/.78)+.5*Math.sin(phase/.20);
@@ -946,15 +992,18 @@ const maxBatchDays=100;
 const today=dateFormat.format(new Date());
 let mode='create', imported=null, filename='', index=0, dialog=null, route=null, working=false, loadVersion=0;
 let randomLocation=false;
-let customLocation=null, routeLoadVersion=0;
+let customLocation=null, placedLocation=null, routeLoadVersion=0;
 let serialCounter=Math.floor(Math.random()*4000000000)+1;
 const locationPicker=$('runLocation');
-const availableLocations=()=>customLocation ? [...Object.values(LOCATIONS),customLocation] : Object.values(LOCATIONS);
-const selectedLocation=()=>locationPicker.value==='custom' ? customLocation : LOCATIONS[locationPicker.value];
+const availableLocations=()=>[...Object.values(LOCATIONS),customLocation,placedLocation].filter(Boolean);
+const selectedLocation=()=>locationPicker.value==='custom' ? customLocation
+  : locationPicker.value==='placed' ? placedLocation : LOCATIONS[locationPicker.value];
 for (const [id,location] of Object.entries(LOCATIONS)) {
   locationPicker.append(el('option',{value:id},location.campus+' · '+location.name));
 }
 locationPicker.append(el('option',{value:'custom'},'自定义路线'));
+const placedOption=el('option',{value:'placed',hidden:''},'地图选点跑道');
+locationPicker.append(placedOption);
 function setStatus(id,text='',kind='') {
   const status=$(id); status.textContent=text;status.className='status '+kind;
 }
@@ -1192,7 +1241,8 @@ function refreshLocation() {
   const original=mode==='import' && imported && !route;
   $('mapLabel').textContent=original ? 'GPS 预览' : route && mode==='import' ? '已套用路线' : '路线预览';
   $('mapTitle').textContent=original ? '导入活动' : location?.name ?? '自定义路线';
-  const customDetail=location?.closed ? '闭环路线' : '开放路线';
+  const customDetail=location?.placed ? '约 400 米跑道模板 · '+location.angle+'°'
+    : location?.closed ? '闭环路线' : '开放路线';
   $('mapDetail').textContent=original ? filename : !location ? '导入 GPS 路线后即可生成' : location.custom ? customDetail : '青岛科技大学 · '+location.campus;
   $('mapCoords').hidden=Boolean(original || !location);
   if (location) {
@@ -1223,7 +1273,7 @@ function updateRouteButton() {
 }
 function locationChanged() {
   const prefix=controls.get('prefix').input;
-  if (mode==='create' && !formRules.has('prefix') && (prefix.value==='自定义跑步' || Object.values(LOCATIONS).some(location=>location.prefix===prefix.value))) {
+  if (mode==='create' && !formRules.has('prefix') && (['自定义跑步','地图跑步'].includes(prefix.value) || Object.values(LOCATIONS).some(location=>location.prefix===prefix.value))) {
     prefix.value=selectedLocation()?.prefix ?? '自定义跑步';
   }
   if (route) {
@@ -1578,7 +1628,7 @@ function paintMap() {
   ctx.scale(dpr,dpr);
   const custom=mode==='import' && imported && !route;
   const location=selectedLocation();
-  const preview=mode==='create' && location && !location.custom ? previewTrack(location) : null;
+  const preview=mode==='create' && location && (!location.custom || location.placed) ? previewTrack(location) : null;
   $('paceLegend').hidden=!preview;
   const points=mode==='import' && imported ? readTrack(imported) : preview?.points ?? location?.track ?? [];
   const campus=custom
@@ -1662,6 +1712,260 @@ function snapshotForm(id) {
   const value=formValue(id);
   return ()=>value;
 }
+const pickerDialog=$('mapPickerDialog');
+const pickerCanvas=$('mapPickerCanvas');
+const pickerOverview={lat:35.5,lon:104.5,zoom:3.65,name:''};
+const pickerKnown=Object.values(LOCATIONS).map(location=>({
+  lat:location.center[0],lon:location.center[1],name:location.campus+' · '+location.name
+}));
+let pickerDraft={...pickerOverview,angle:0};
+let pickerMap=null, pickerLibrary=null, pickerLoad=null, pickerReady=false;
+let pickerHits=[], pickerMarkers=[];
+
+function placedOval(lat,lon,angle) {
+  const points=[];
+  const radians=angle*Math.PI/180;
+  const sin=Math.sin(radians), cos=Math.cos(radians);
+  const radius=36.8, arcSegments=48;
+  const arcLength=4*arcSegments*radius*Math.sin(Math.PI/(2*arcSegments));
+  const halfStraight=(400-arcLength)/4;
+  for (const end of [1,-1]) {
+    const start=end===1 ? 0 : Math.PI;
+    for (let i=0;i<=arcSegments;i++) {
+      const t=start+i*Math.PI/arcSegments;
+      const east=radius*Math.cos(t), north=end*halfStraight+radius*Math.sin(t);
+      points.push([
+        lat+(north*cos-east*sin)/111195,
+        wrapLongitude(lon+(east*cos+north*sin)/lonMetersAt(lat))
+      ]);
+    }
+  }
+  points.push(points[0]);
+  return points;
+}
+function pickerTrackFeature() {
+  const {lat,lon,angle,zoom}=pickerDraft;
+  return {
+    type:'FeatureCollection',
+    features:zoom<13 ? [] : [{
+      type:'Feature',properties:{},
+      geometry:{type:'LineString',coordinates:placedOval(lat,lon,angle).map(([a,b])=>[b,a])}
+    }]
+  };
+}
+function refreshPickerPlace() {
+  const {lat,lon,angle,zoom}=pickerDraft;
+  $('mapPickerLat').value=lat.toFixed(6);
+  $('mapPickerLon').value=lon.toFixed(6);
+  $('mapPickerAngle').value=angle;
+  $('mapPickerAngleSlider').value=angle;
+  $('applyMapPicker').disabled=zoom<14;
+  $('findTrackPins').disabled=!pickerReady||zoom<13;
+  pickerMap?.getSource('placed-oval')?.setData(pickerTrackFeature());
+}
+function movePickerTo({lat,lon,zoom=17,name=''}) {
+  pickerDraft={...pickerDraft,lat,lon,zoom,name};
+  pickerMap?.jumpTo({center:[lon,lat],zoom});
+  refreshPickerPlace();
+}
+function loadPickerMapLibrary() {
+  if (pickerLibrary) return Promise.resolve(pickerLibrary);
+  if (!pickerLoad) {
+    function loadAssets(root) {
+      return new Promise((resolve,reject)=>{
+        const stylesheet=el('link',{rel:'stylesheet',href:root+'.css',crossorigin:'anonymous',integrity:'sha384-mnM9NG1099tBMNxdDQNDKIxYcn/fmqQXFJvbT5l1MsrWvzfxBEffceBsw75/cW2R'});
+        const script=el('script',{src:root+'.js',crossorigin:'anonymous',integrity:'sha384-5uuCMpJARJvc0qchRj0Pde4DdOKngxlNuLm0fOVAnr3Pa7WpHN9/fnrwZVXomOGe'});
+        let loaded=0;
+        const timer=setTimeout(fail,8500);
+        function fail() {
+          clearTimeout(timer);
+          stylesheet.remove();
+          script.remove();
+          reject(new Error('地图组件加载失败'));
+        }
+        function ready() {
+          if (++loaded<2) return;
+          if (!window.maplibregl) { fail(); return; }
+          clearTimeout(timer);
+          pickerLibrary=window.maplibregl;
+          resolve(pickerLibrary);
+        }
+        stylesheet.onerror=script.onerror=fail;
+        stylesheet.onload=script.onload=ready;
+        document.head.append(stylesheet,script);
+      });
+    }
+    pickerLoad=loadAssets('https://cdn.jsdelivr.net/npm/maplibre-gl@5.16.0/dist/maplibre-gl')
+      .catch(()=>loadAssets('https://unpkg.com/maplibre-gl@5.16.0/dist/maplibre-gl'))
+      .catch(error=>{pickerLoad=null;throw error;});
+  }
+  return pickerLoad;
+}
+function pickerSelectTrack(place) {
+  movePickerTo(place);
+  setStatus('mapTrackStatus','已定位到 '+place.name+'。');
+  for (const {element,track} of pickerMarkers) element.classList.toggle('is-active',track===place);
+}
+function refreshPickerMarkers() {
+  pickerMarkers.forEach(({marker})=>marker.remove());
+  pickerMarkers=[];
+  if (!pickerReady) return;
+  for (const track of [...pickerKnown,...pickerHits]) {
+    const element=el('button',{type:'button',class:'map-course-pin',title:track.name,'aria-label':'定位到'+track.name});
+    element.append(el('span',{class:'map-pin-name','aria-hidden':'true'},track.name));
+    element.onclick=event=>{event.stopPropagation();pickerSelectTrack(track);};
+    const marker=new pickerLibrary.Marker({element}).setLngLat([track.lon,track.lat]).addTo(pickerMap);
+    pickerMarkers.push({element,track,marker});
+  }
+}
+async function openMapPicker() {
+  pickerDialog.showModal();
+  refreshPickerPlace();
+  if (pickerMap) {
+    requestAnimationFrame(()=>pickerMap?.resize());
+    return;
+  }
+  pickerCanvas.parentElement.hidden=false;
+  setStatus('mapPickerStatus','正在载入地图…');
+  try {
+    const library=await loadPickerMapLibrary();
+    if (!pickerDialog.open || pickerMap) return;
+    pickerMap=new library.Map({
+      container:pickerCanvas,style:'https://tiles.openfreemap.org/styles/liberty',
+      center:[pickerDraft.lon,pickerDraft.lat],zoom:pickerDraft.zoom,
+      minZoom:2,maxZoom:20,maxPitch:0,
+      dragRotate:false,touchPitch:false,renderWorldCopies:false
+    });
+    pickerMap.touchZoomRotate.disableRotation();
+    pickerMap.addControl(new library.NavigationControl({showCompass:false}),'top-right');
+    pickerMap.getCanvas().setAttribute('aria-label','拖动并缩放地图，将准星对准操场中央');
+    pickerMap.on('moveend',()=>{
+      const {lat,lng}=pickerMap.getCenter(), zoom=pickerMap.getZoom();
+      const moved=routeDistance([lat,lng],[pickerDraft.lat,pickerDraft.lon])>4;
+      pickerDraft={...pickerDraft,lat,lon:wrapLongitude(lng),zoom,name:moved ? '' : pickerDraft.name};
+      refreshPickerPlace();
+    });
+    const loadingTimer=setTimeout(()=>{
+      if (!pickerReady) setStatus('mapPickerStatus','底图加载较慢，可先用坐标或下方已知操场定位。');
+    },9000);
+    pickerMap.once('load',()=>{
+      clearTimeout(loadingTimer);
+      if (pickerMap.getSource('openmaptiles')) {
+        pickerMap.addLayer({
+          id:'mapped-track-outline',type:'line',source:'openmaptiles','source-layer':'landuse',
+          minzoom:13,filter:['==',['get','class'],'track'],
+          paint:{'line-color':'#427b68','line-width':2,'line-opacity':.9}
+        });
+      }
+      pickerMap.addSource('placed-oval',{type:'geojson',data:pickerTrackFeature()});
+      pickerMap.addLayer({id:'placed-oval-outline',type:'line',source:'placed-oval',paint:{'line-color':'#fffaf3','line-width':6}});
+      pickerMap.addLayer({id:'placed-oval-line',type:'line',source:'placed-oval',paint:{'line-color':'#984f32','line-width':3}});
+      pickerReady=true;
+      $('mapPickerCrosshair').hidden=false;
+      refreshPickerPlace();
+      refreshPickerMarkers();
+      setStatus('mapPickerStatus','绿色轮廓是底图已有的跑道，棕色轮廓是可移动和旋转的模板。');
+    });
+    pickerMap.on('error',()=>{
+      if (!pickerReady) setStatus('mapPickerStatus','底图暂不可用，可用坐标或下方已知操场定位。');
+    });
+  } catch {
+    if (pickerDialog.open) {
+      pickerCanvas.parentElement.hidden=true;
+      setStatus('mapPickerStatus','在线地图无法加载，可用经纬度或下方已知操场定位。');
+    }
+  }
+}
+function setPickerAngle(value) {
+  if (!Number.isInteger(value)||value<0||value>359) return;
+  pickerDraft.angle=value;
+  $('mapPickerAngle').value=value;
+  $('mapPickerAngleSlider').value=value;
+  pickerMap?.getSource('placed-oval')?.setData(pickerTrackFeature());
+}
+function goToPickerInputs() {
+  const lat=$('mapPickerLat').valueAsNumber, lon=$('mapPickerLon').valueAsNumber;
+  if (!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>85||Math.abs(lon)>180) {
+    setStatus('mapTrackStatus','请输入有效的纬度和经度。','error');
+    return;
+  }
+  const name=routeDistance([lat,lon],[pickerDraft.lat,pickerDraft.lon])<=4 ? pickerDraft.name : '';
+  movePickerTo({lat,lon,zoom:Math.max(17,pickerDraft.zoom),name});
+  setStatus('mapTrackStatus');
+}
+function findPickerTracks() {
+  if (!pickerReady || pickerDraft.zoom<13) return;
+  const candidates=[];
+  for (const feature of pickerMap.queryRenderedFeatures()) {
+    const {geometry,properties={}}=feature;
+    if (!geometry) continue;
+    if (feature.sourceLayer==='poi' && geometry.type==='Point') {
+      const name=properties['name:zh']||properties.name||'';
+      if (properties.class!=='stadium' && !/操场|田径场|体育场|跑道|athletics|running track/i.test(name)) continue;
+      const [lon,lat]=geometry.coordinates;
+      candidates.push({lat,lon,name:customRouteName(name,'体育场')});
+    } else if (feature.layer?.id==='mapped-track-outline' && geometry.type==='Polygon' && geometry.coordinates[0]?.length>3) {
+      const extent=geometry.coordinates[0].reduce(([w,s,e,n],[x,y])=>
+        [Math.min(w,x),Math.min(s,y),Math.max(e,x),Math.max(n,y)],[180,90,-180,-90]);
+      const [west,south,east,north]=extent;
+      const height=(north-south)*111195,width=(east-west)*lonMetersAt((north+south)/2);
+      if (Math.min(width,height)<22||Math.max(width,height)<60) continue;
+      candidates.push({lat:(north+south)/2,lon:(east+west)/2,name:'底图标注跑道'});
+    }
+  }
+  const nearest=place=>routeDistance([pickerDraft.lat,pickerDraft.lon],[place.lat,place.lon]);
+  const seen=[...pickerKnown];
+  pickerHits=[];
+  for (const place of candidates.sort((a,b)=>nearest(a)-nearest(b))) {
+    if (seen.some(other=>routeDistance([place.lat,place.lon],[other.lat,other.lon])<65)) continue;
+    pickerHits.push(place);
+    seen.push(place);
+    if (pickerHits.length===18) break;
+  }
+  const visibleBounds=pickerMap.getBounds();
+  const visibleTracks=[...pickerKnown.filter(place=>visibleBounds.contains([place.lon,place.lat])),...pickerHits];
+  visibleTracks.sort((a,b)=>nearest(a)-nearest(b));
+  $('mapTrackResults').replaceChildren(...visibleTracks.map(place=>{
+    const b=button(place.name+' · '+Math.round(nearest(place))+' m');
+    b.onclick=()=>pickerSelectTrack(place);
+    return b;
+  }));
+  $('mapTrackResults').hidden=!visibleTracks.length;
+  refreshPickerMarkers();
+  setStatus('mapTrackStatus',visibleTracks.length
+    ? '当前地图有 '+visibleTracks.length+' 处操场标注。点标记或列表里的名称定位。'
+    : '当前范围没有操场标注。可继续放大，或手动把准星对准操场。');
+}
+$('openMapPicker').onclick=openMapPicker;
+$('closeMapPicker').onclick=()=>pickerDialog.close();
+$('mapPickerGo').onclick=goToPickerInputs;
+$('pickerOverview').onclick=()=>movePickerTo(pickerOverview);
+$('gotoEastTrack').onclick=()=>pickerSelectTrack(pickerKnown[0]);
+$('gotoSouthTrack').onclick=()=>pickerSelectTrack(pickerKnown[1]);
+$('findTrackPins').onclick=findPickerTracks;
+$('mapPickerAngleSlider').oninput=event=>setPickerAngle(event.target.valueAsNumber);
+$('mapPickerAngle').onchange=event=>{
+  setPickerAngle(event.target.valueAsNumber);
+  event.target.value=pickerDraft.angle;
+};
+$('applyMapPicker').onclick=()=>{
+  if (pickerDraft.zoom<14) return;
+  const {lat,lon,angle,name}=pickerDraft;
+  placedLocation={
+    ...makeCustomLocation(name||'地图选点跑道',[placedOval(lat,lon,angle)],true),
+    center:[lat,lon],prefix:'地图跑步',placed:true,angle
+  };
+  placedOption.textContent=placedLocation.name;
+  placedOption.hidden=false;
+  locationPicker.value='placed';
+  if (randomLocation) {
+    randomLocation=false;
+    $('locationRange').setAttribute('aria-pressed','false');
+  }
+  pickerDialog.close();
+  locationChanged();
+};
+
 function trackSource() {
   const positions=id=>{
     const rule=formRules.get(id);
