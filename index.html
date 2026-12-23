@@ -701,9 +701,9 @@ function lateLapSlowdowns(distance,duration,lapLength,finishStart) {
   });
 }
 function* activitySamples(distance,duration,lapLength=0) {
-  const slowdownDuration=Math.min(duration,Math.max(10,Math.min(25,duration*.12)));
+  const slowdownDuration=Math.min(duration,Math.max(10,Math.min(42,duration*.10)));
   const slowdownStart=duration-slowdownDuration;
-  const slowdownDepth=.45;
+  const slowdownDepth=.29;
   const sampleInterval=Math.min(5,Math.max(1,Math.floor(slowdownDuration/4)));
   const dips=lateLapSlowdowns(distance/100,duration,lapLength,slowdownStart);
   const ramp=.43;
