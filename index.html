@@ -697,7 +697,7 @@ function lateLapSlowdowns(distance,duration,lapLength,finishStart) {
     const latest=Math.min((lap+1)*lapTime-3,finishStart-8)-span;
     if (latest<earliest) return [];
     const start=Math.max(earliest,Math.min(center-span/2,latest));
-    return [{start,span,depth:[.22,.25,.21][index]}];
+    return [{start,span,depth:[.11,.13,.10][index]}];
   });
 }
 function* activitySamples(distance,duration,lapLength=0) {
@@ -706,8 +706,15 @@ function* activitySamples(distance,duration,lapLength=0) {
   const slowdownDepth=.45;
   const sampleInterval=Math.min(5,Math.max(1,Math.floor(slowdownDuration/4)));
   const dips=lateLapSlowdowns(distance/100,duration,lapLength,slowdownStart);
-  const finishArea=slowdownDepth*slowdownDuration/3;
-  const totalArea=dips.reduce((area,{span,depth})=>area+span*depth/2,finishArea);
+  const ramp=.43;
+  const easeIntegral=p=>p**3*(1-p/2);
+  const dipIntegral=p=>{
+    if (p<ramp) return ramp*easeIntegral(p/ramp);
+    if (p>1-ramp) return 1-ramp-ramp*easeIntegral((1-p)/ramp);
+    return p-ramp/2;
+  };
+  const finishDrop=slowdownDepth*slowdownDuration;
+  const totalArea=dips.reduce((area,{span,depth})=>area+span*depth*(1-ramp),finishDrop/2);
   const distanceAt=elapsed=>{
     const phase=2*Math.PI*elapsed/duration;
     const adjustment=-.12*Math.sin(phase)
@@ -717,8 +724,8 @@ function* activitySamples(distance,duration,lapLength=0) {
     const slowdownProgress=Math.max(0,(elapsed-slowdownStart)/slowdownDuration);
     const lostDistance=dips.reduce((area,{start,span,depth})=>{
       const p=Math.max(0,Math.min(1,(elapsed-start)/span));
-      return area+span*depth/2*(p-Math.sin(2*Math.PI*p)/(2*Math.PI));
-    },finishArea*slowdownProgress**3);
+      return area+span*depth*dipIntegral(p);
+    },finishDrop*easeIntegral(slowdownProgress));
     // Return the distance lost in each slowdown gradually across the whole run.
     const paceAdjustment=(totalArea*progress-lostDistance)/duration;
     return Math.round(distance*(progress+adjustment/(2*Math.PI)+paceAdjustment));
