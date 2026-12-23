@@ -690,7 +690,7 @@ function lateLapSlowdowns(distance,duration,lapLength,finishStart) {
   const completedLaps=Math.floor(lapCount);
   const laps=lapCount>=8 ? [completedLaps-5,completedLaps-3,completedLaps-1]
     : lapCount>=4 ? [completedLaps-2,completedLaps-1] : [completedLaps-1];
-  const span=Math.min(28,lapTime*.7);
+  const span=Math.min(23,lapTime*.7);
   return laps.flatMap((lap,index)=>{
     const center=(lap+[.43,.62,.46][index])*lapTime;
     const earliest=lap*lapTime+3;
